@@ -1,6 +1,6 @@
 ---
 name: sdlc-plan-implementation
-description: Implement a supplied, refined plan through an audited, tested GitHub pull request, then wait for current-head CI and configured automated reviews. Use when asked to execute an existing plan and deliver its PR. Accept inline text, an explicitly identified conversation plan, or a plan file; ask only for indispensable missing decisions. Requires the plan-audit and pr-review-loop skills.
+description: Implement a supplied, refined plan through an audited, tested GitHub pull request, then wait for current-head CI and required automated reviews. Use when asked to execute an existing plan and deliver its PR. Accept inline text, an explicitly identified conversation plan, or a plan file; ask only for indispensable missing decisions. Requires the plan-audit and pr-review-loop skills.
 license: Apache-2.0
 ---
 
@@ -124,6 +124,13 @@ and body. Prefer a structured body or `--body-file` for multiline content.
 Invoke `pr-review-loop` with the PR, frozen contract, carried authorization,
 audit receipt, and validation assignments. Complete the loop automatically,
 including verified in-scope fixes and fresh checks/reviews after every push.
+Treat `markhuangai/ai-pr-reviewer` as advisory even when the repository runs it.
+Omit its outcome from required reviewers. Verify dedicated workflows using the
+trusted base or the linked run's workflow revision and the applicable GitHub
+rules. Pass their exact paths with `--advisory-review-workflow` in both phases
+and during receipt revalidation. Use this flag for reviewer-only workflows
+without required checks. Triage any submitted findings through the review loop.
+
 If repository policy uses review-first validation, let that skill establish
 `reviews_clean`, then issue the repository's verified validation request only
 when the direct request and acting-account permissions cover it. Resume full
