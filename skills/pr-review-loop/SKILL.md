@@ -53,11 +53,19 @@ python3 "<skill-directory>/scripts/wait_for_pr_state.py" \
 ```
 
 Repeat requirement flags for every required gate; omit `--require-reviewer` when
-none is configured. The non-empty check set must be stable and terminal, and
+none is configured. The non-empty gating check set must be stable and terminal, and
 required reviews must belong to the current head/cycle. Default to 90 minutes
 per head, retaining the remaining budget across helper calls for that same head.
 Launch long waits in the host's background/yield mechanism and keep progress
 updates responsive. Stop immediately on a user stop or closed/merged PR.
+
+When delivery treats `markhuangai/ai-pr-reviewer` as advisory, repeat
+`--advisory-review-workflow PATH` for each verified `.github/workflows/` path.
+Use the workflow definition and applicable GitHub rules to confirm that the
+path runs dedicated reviewer work without required checks. The helper records
+these Actions runs and their linked checks and statuses in the receipt. Apply
+the gate to the remaining checks and triage all submitted findings. Use the same
+advisory paths in every phase and receipt revalidation.
 
 Interpret the receipt literally. `terminal` permits collection and diagnosis;
 it does not mean checks passed or findings were handled. Missing required results,
@@ -83,7 +91,8 @@ Deduplicate claims without dropping their individual discussion surfaces.
 While checks/reviewers are active, read-only provisional investigation is allowed.
 Do not edit, reply, resolve, commit, push, or retry a job before the terminal fence.
 Immediately before each mutation refetch the head, checks, and reviewer state;
-if anything is active or the head changed, return to waiting and collection.
+if any gating check or supported reviewer is active or the head changed, return
+to waiting and collection.
 
 ## Validate findings before fixing
 
@@ -116,7 +125,7 @@ unrelated discussion or dismiss their review.
 
 ## Diagnose CI and publish fixes
 
-Inspect every failed check and its exact run/job logs and head SHA, including
+Inspect every failed gating check and its exact run/job logs and head SHA, including
 child jobs behind a successful matrix parent. Separate code/test failures from
 verified transient infrastructure, external unavailability, and ambiguous errors.
 Never infer a transient cause from passing local tests.
@@ -153,7 +162,7 @@ review invocation does not grant authority to request someone else's CI.
 
 Save the final terminal receipt, recollect complete review state, and finish all
 finding dispositions. Immediately before handoff, revalidate the receipt using
-identical requirement/phase flags:
+identical requirement, phase, and advisory workflow flags:
 
 ```bash
 python3 "<skill-directory>/scripts/wait_for_pr_state.py" \
@@ -162,9 +171,10 @@ python3 "<skill-directory>/scripts/wait_for_pr_state.py" \
   --verify-receipt RECEIPT.json
 ```
 
-Any head, check, native run/attempt, reviewer, or activity drift reopens the gate.
+Drift in the head, gating checks or their native runs, reviewer state, or
+activity reopens the gate.
 Report `automation_clean` only in the full phase when the latest head has a
-non-empty check set, every required check exists and passed, all executed checks
+non-empty check set, every required check exists and passed, all other gating checks
 passed or have verified expected optional skips, every required reviewer has a
 current-head/cycle terminal outcome, and no required fix or unfinished disposition
 remains. Require `required_check_problems` and `required_reviewer_problems` to be

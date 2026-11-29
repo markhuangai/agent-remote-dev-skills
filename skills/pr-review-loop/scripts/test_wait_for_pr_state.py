@@ -47,7 +47,7 @@ class NativeActionsTest(unittest.TestCase):
         self.reviewers = {"codex": {"state": "approved", "in_progress": False},
                           "coderabbit": {"state": "approved", "in_progress": False}}
 
-    def api(self, run=None, jobs=None, attempt_jobs=None, checks=None, after=None):
+    def api(self, run=None, jobs=None, attempt_jobs=None, checks=None, after=None, other_runs=()):
         run = copy.deepcopy(self.run if run is None else run)
         jobs = copy.deepcopy([self.job] if jobs is None else jobs)
         attempt_jobs = copy.deepcopy(jobs if attempt_jobs is None else attempt_jobs)
@@ -63,7 +63,7 @@ class NativeActionsTest(unittest.TestCase):
             if "/actions/runs?" in path:
                 self.assertIn("--paginate", args)
                 self.assertIn("--slurp", args)
-                value = [{"workflow_runs": []}, {"workflow_runs": [run]}]
+                value = [{"workflow_runs": list(other_runs)}, {"workflow_runs": [run]}]
             elif path.endswith(f"/actions/runs/{run['id']}"):
                 run_reads += 1
                 value = after if after is not None and run_reads % 2 == 0 else run
@@ -74,6 +74,10 @@ class NativeActionsTest(unittest.TestCase):
                 value = [{"jobs": jobs[:1]}, {"jobs": jobs[1:]}]
             elif "/check-runs/" in path:
                 value = check_objects[int(path.rsplit("/", 1)[1])]
+            elif extra_run := next(
+                (candidate for candidate in other_runs if path.endswith(f"/actions/runs/{candidate['id']}")), None
+            ):
+                value = extra_run
             else:
                 raise AssertionError(path)
             return Result(stdout=json.dumps(value))
@@ -82,6 +86,93 @@ class NativeActionsTest(unittest.TestCase):
     def collect(self, **kwargs):
         with mock.patch.object(wait_for_pr_state, "gh", side_effect=self.api(**kwargs)):
             return wait_for_pr_state.read_native_actions("owner/repo", self.head, [self.check])
+
+    def test_advisory_reviewer_does_not_gate_delivery_or_receipt_revalidation(self):
+        path = ".github/workflows/ai-pr-review.yml"
+        repo = "owner/repo"
+        run_url = "https://github.com/owner/repo/actions/runs/11"
+        for phase in ["review", "full"]:
+            policy = {}
+            argv = [
+                "wait_for_pr_state.py", "--repo", repo, "--pr", "7", "--phase", phase,
+                "--require-check", "unit", "--advisory-review-workflow", path,
+                "--quiet-seconds", "0", "--registration-grace-seconds", "0",
+            ]
+            if phase == "review":
+                policy = {"statuses": ["Repository CI"], "workflow": "pr-image.yml", "description": "Awaiting validation."}
+                argv += [
+                    "--defer-status", policy["statuses"][0],
+                    "--deferred-workflow", policy["workflow"], "--deferred-description", policy["description"],
+                ]
+            baseline = None
+            for state, bucket in [(None, None), ("PENDING", "pending"), ("FAILURE", "fail"), ("CANCELLED", "cancel")]:
+                with self.subTest(phase=phase, state=state):
+                    runs, advisory = [], []
+                    if state:
+                        runs = [{
+                            **self.run, "id": 11, "workflow_id": 4, "path": path, "html_url": run_url,
+                            "head_sha": "b" * 40 if state == "FAILURE" else self.head,
+                            "status": "in_progress" if state == "PENDING" else "completed",
+                            "conclusion": None if state == "PENDING" else state.lower(),
+                        }]
+                        advisory = [
+                            {"name": "AI PR review / PR #7", "state": state, "bucket": bucket, "link": run_url},
+                            {"name": "Review pull request", "state": state, "bucket": bucket, "link": run_url + "/job/21"},
+                        ]
+                    output = io.StringIO()
+                    with mock.patch.object(wait_for_pr_state, "gh", side_effect=self.api(other_runs=runs)), \
+                         mock.patch.object(wait_for_pr_state, "read_pr", return_value=self.pr), \
+                         mock.patch.object(wait_for_pr_state, "read_checks", return_value=[self.check, *advisory]), \
+                         mock.patch.object(wait_for_pr_state, "read_activity_snapshot", return_value=((), self.reviewers)), \
+                         mock.patch.object(wait_for_pr_state.time, "sleep", side_effect=AssertionError("Advisory review delayed delivery")), \
+                         mock.patch.object(sys, "argv", argv), \
+                         contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                        wait_for_pr_state.wait_main()
+                        receipt = json.loads(output.getvalue())
+                        if baseline is None:
+                            baseline = receipt
+                        verified = wait_for_pr_state.verify_terminal_receipt(
+                            repo, self.pr, baseline, phase=phase, required_checks=["unit"],
+                            deferred_policy=policy, advisory_workflows=[path],
+                        )
+                    self.assertTrue(receipt["phase_checks_nonblocking"])
+                    self.assertTrue(verified["receipt_revalidated"])
+                    self.assertEqual([self.check], receipt["checks"])
+                    self.assertEqual(advisory, receipt["advisory_review_checks"])
+                    self.assertEqual(advisory, verified["advisory_review_checks"])
+                    self.assertEqual([run["id"] for run in runs], [run["id"] for run in receipt["advisory_review_runs"]])
+            with self.assertRaisesRegex(wait_for_pr_state.GateError, "advisory review workflow policy changed"):
+                wait_for_pr_state.verify_terminal_receipt(
+                    repo, self.pr, baseline, phase=phase, required_checks=["unit"], deferred_policy=policy,
+                )
+
+    def test_advisory_paths_cannot_hide_mixed_ci_or_required_checks(self):
+        path = ".github/workflows/ai-pr-review.yml"
+        for run_path, protected in [(".github/workflows/ci.yml", []), (path, ["unit"])]:
+            with self.subTest(path=run_path, protected=protected):
+                run = {**self.run, "conclusion": "failure", "path": run_path}
+                job = {**self.job, "conclusion": "failure"}
+                check = {**self.check, "bucket": "fail", "state": "FAILURE"}
+                with mock.patch.object(wait_for_pr_state, "gh", side_effect=self.api(run=run, jobs=[job])), \
+                     mock.patch.object(wait_for_pr_state, "read_checks", return_value=[check]):
+                    checks, native = wait_for_pr_state.read_validation_checks(
+                        "owner/repo", self.pr, "full", {}, protected, [path],
+                    )
+                self.assertEqual([check], checks)
+                self.assertEqual([], native["advisory_runs"])
+                self.assertTrue(native["failures"])
+
+    def test_advisory_run_requires_an_exact_link_to_exempt_a_check(self):
+        path = ".github/workflows/ai-pr-review.yml"
+        run = {**self.run, "path": path}
+        check = {**self.check, "link": self.check["link"].replace("github.com", "example.com")}
+        with mock.patch.object(wait_for_pr_state, "gh", side_effect=self.api(run=run)), \
+             mock.patch.object(wait_for_pr_state, "read_checks", return_value=[check]):
+            checks, native = wait_for_pr_state.read_validation_checks(
+                "owner/repo", self.pr, "full", {}, [], [path],
+            )
+        self.assertEqual([check], checks)
+        self.assertEqual([], native["advisory_checks"])
 
     def test_terminal_parent_and_completed_steps_cannot_complete_a_running_child(self):
         pending = {**self.job, "status": "in_progress", "conclusion": None, "completed_at": None,

@@ -420,18 +420,30 @@ def actions_json(path: str, collection: str | None = None) -> Any:
     return value
 
 
-def read_native_actions(repo: str, head: str, checks: list[dict[str, Any]]) -> dict[str, Any]:
+def read_native_actions(
+    repo: str,
+    head: str,
+    checks: list[dict[str, Any]],
+    advisory_workflows: list[str] | None = None,
+    protected_checks: set[str] | None = None,
+) -> dict[str, Any]:
     observation = _last_observation
     native_runs, blockers, failures = [], [], []
-    observation.update(repo=repo, head_sha=head, checks=checks, native_actions=native_runs, blockers=blockers, native_collection_complete=False)
-    linked = set()
+    advisory_runs, advisory_checks = [], []
+    protected_checks = protected_checks or set()
+    observation.update(repo=repo, head_sha=head, checks=checks, native_actions=native_runs, blockers=blockers,
+                       advisory_review_runs=advisory_runs, advisory_review_checks=advisory_checks,
+                       native_collection_complete=False)
+    checks_by_run: dict[int, list[dict[str, Any]]] = {}
     controllers = {}
     for check in checks:
         match = re.search(r"/" + re.escape(repo) + r"/actions/runs/([1-9][0-9]*)(?:/|$)", str(check.get("link") or ""))
         if match:
-            linked.add(int(match.group(1)))
+            run_id = int(match.group(1))
+            checks_by_run.setdefault(run_id, []).append(check)
             if check.get("deferred"):
-                controllers[int(match.group(1))] = check
+                controllers[run_id] = check
+    linked = set(checks_by_run)
     observation["referenced_run_ids"] = sorted(linked)
     runs = actions_json(f"repos/{repo}/actions/runs?head_sha={head}&per_page=100", "workflow_runs")
     latest: dict[tuple[Any, Any], int] = {}
@@ -464,7 +476,20 @@ def read_native_actions(repo: str, head: str, checks: list[dict[str, Any]]) -> d
         run_snapshot = {"id": run_id, "jobs": [], "collection_complete": False}
         native_runs.append(run_snapshot)
         run = actions_json(f"repos/{repo}/actions/runs/{run_id}")
-        run_snapshot.update({key: run.get(key) for key in ("id", "head_sha", "run_attempt", "status", "conclusion", "updated_at", "html_url")})
+        run_fields = {key: run.get(key) for key in ("id", "head_sha", "run_attempt", "status", "conclusion", "updated_at", "html_url")}
+        run_snapshot.update(run_fields)
+        run_url = str(run.get("html_url") or "")
+        linked_checks = checks_by_run.get(run_id, [])
+        if (advisory_workflows and run.get("path") in advisory_workflows
+                and run.get("id") == run_id and run_url
+                and not any(check.get("name") in protected_checks for check in linked_checks)):
+            native_runs.pop()
+            advisory_runs.append({**run_fields, "path": run["path"]})
+            advisory_checks.extend(
+                check for check in linked_checks
+                if re.fullmatch(re.escape(run_url) + r"(?:/job/[1-9][0-9]*)?", str(check["link"]))
+            )
+            continue
         attempt = run.get("run_attempt")
         expected_head = head
         if controller := controllers.get(run_id):
@@ -529,7 +554,25 @@ def read_native_actions(repo: str, head: str, checks: list[dict[str, Any]]) -> d
             problem("native_run_changed_during_collection", after)
         run_snapshot["collection_complete"] = True
     observation["native_collection_complete"] = True
-    return {"runs": native_runs, "blockers": blockers, "failures": failures, "fingerprint": stable_hash(native_runs)}
+    return {"runs": native_runs, "blockers": blockers, "failures": failures, "fingerprint": stable_hash(native_runs),
+            "advisory_runs": advisory_runs, "advisory_checks": advisory_checks}
+
+
+def read_validation_checks(
+    repo: str,
+    pr: dict[str, Any],
+    phase: str,
+    deferred_policy: dict[str, Any],
+    required_checks: list[str],
+    advisory_workflows: list[str],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    head = pr["headRefOid"]
+    checks = phase_checks(repo, pr, read_checks(repo, pr["number"], head), phase, deferred_policy)
+    _last_observation["checks"] = checks
+    protected_checks = set(required_checks).union(deferred_policy.get("statuses", []))
+    native = read_native_actions(repo, head, checks, advisory_workflows, protected_checks)
+    validation_checks = [check for check in checks if check not in native.get("advisory_checks", [])]
+    return validation_checks, native
 
 
 def required_check_problems(checks: list[dict[str, Any]], required: list[str]) -> list[dict[str, Any]]:
@@ -1050,6 +1093,7 @@ def terminal_receipt(
     deferred_policy: dict[str, Any] | None = None,
     native: dict[str, Any] | None = None,
     required_reviewers: list[str] | None = None,
+    advisory_workflows: list[str] | None = None,
 ) -> dict[str, Any]:
     native = native or {"runs": [], "blockers": [], "failures": [], "fingerprint": stable_hash([])}
     evaluated = [check for check in checks if not check.get("deferred")]
@@ -1077,6 +1121,9 @@ def terminal_receipt(
         "required_reviewers_satisfied": not reviewer_problems,
         "deferred_policy": deferred_policy or {},
         "deferred_checks": [check for check in checks if check.get("deferred")],
+        "advisory_review_workflows": advisory_workflows or [],
+        "advisory_review_runs": native.get("advisory_runs", []),
+        "advisory_review_checks": native.get("advisory_checks", []),
         "required_check_problems": required_problems,
         "phase_checks_nonblocking": bool(checks) and not blocking and not required_problems and not native["blockers"],
         "checked_at": datetime.now(timezone.utc).isoformat(),
@@ -1118,6 +1165,7 @@ def verify_terminal_receipt(
     required_checks: list[str] | None = None,
     deferred_policy: dict[str, Any] | None = None,
     required_reviewers: list[str] | None = None,
+    advisory_workflows: list[str] | None = None,
 ) -> dict[str, Any] | None:
     if baseline.get("phase", "full") != phase:
         raise GateError("The receipt belongs to a different validation phase.")
@@ -1125,6 +1173,8 @@ def verify_terminal_receipt(
         raise GateError("The validation policy changed after the receipt.")
     if baseline.get("required_reviewers", []) != (required_reviewers or []):
         raise GateError("The reviewer policy changed after the receipt.")
+    if baseline.get("advisory_review_workflows", []) != (advisory_workflows or []):
+        raise GateError("The advisory review workflow policy changed after the receipt.")
     if baseline["repo"] != repo or int(baseline["pr_number"]) != int(pr["number"]):
         raise GateError("The verification receipt belongs to a different pull request.")
     expected_head = str(baseline["head_sha"])
@@ -1136,9 +1186,9 @@ def verify_terminal_receipt(
             f"PR #{pr['number']} moved from receipt head {expected_head} "
             f"to {before['headRefOid']}."
         )
-    checks = read_checks(repo, pr["number"], expected_head)
-    checks = phase_checks(repo, before, checks, phase, deferred_policy or {})
-    native = read_native_actions(repo, expected_head, checks)
+    checks, native = read_validation_checks(
+        repo, before, phase, deferred_policy or {}, required_checks or [], advisory_workflows or [],
+    )
     if native["blockers"]:
         raise GateError("Native Actions state became nonterminal or inconsistent during receipt verification.")
     if baseline.get("native_actions_fingerprint") != native["fingerprint"]:
@@ -1201,6 +1251,7 @@ def verify_terminal_receipt(
         deferred_policy=deferred_policy,
         native=native,
         required_reviewers=required_reviewers,
+        advisory_workflows=advisory_workflows,
     )
 
 
@@ -1279,6 +1330,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--phase", choices=("review", "full"), default="full")
     parser.add_argument("--require-check", action="append", default=[], help="Exact check name that must exist and pass.")
     parser.add_argument("--require-reviewer", action="append", default=[], help="Required GitHub reviewer login, or codex/coderabbit alias.")
+    parser.add_argument("--advisory-review-workflow", action="append", default=[],
+                        help="Exact .github/workflows/ path of a verified, dedicated advisory reviewer workflow.")
     parser.add_argument("--defer-status", action="append", default=[], help="Exact pending commit-status name allowed only before validation starts.")
     parser.add_argument("--deferred-workflow", help="Trusted pull_request_target controller filename.")
     parser.add_argument("--deferred-description", help="Exact pending description for work not yet requested.")
@@ -1292,6 +1345,9 @@ def parse_args() -> argparse.Namespace:
         help="Refetch once and require an unchanged prior terminal receipt.",
     )
     args = parser.parse_args()
+    if any(not re.fullmatch(r"\.github/workflows/[^/\\\s]+\.ya?ml", path) for path in args.advisory_review_workflow):
+        parser.error("--advisory-review-workflow must be an exact .github/workflows/ YAML path")
+    args.advisory_review_workflow = sorted(set(args.advisory_review_workflow))
     if any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]*(?:\[bot\])?", name) for name in args.require_reviewer):
         parser.error("--require-reviewer must be a GitHub login or supported alias")
     args.require_reviewer = list(dict.fromkeys(canonical_reviewer(name) for name in args.require_reviewer))
@@ -1342,7 +1398,10 @@ def wait_main() -> None:
 
     _last_observation.update(repo=repo, pr_number=pr["number"], pr_url=pr["url"], head_sha=pr["headRefOid"])
     if baseline is not None:
-        receipt = verify_terminal_receipt(repo, pr, baseline, args.phase, args.require_check, deferred_policy, args.require_reviewer)
+        receipt = verify_terminal_receipt(
+            repo, pr, baseline, args.phase, args.require_check, deferred_policy,
+            args.require_reviewer, args.advisory_review_workflow,
+        )
         if receipt is not None:
             print(json.dumps(receipt, indent=2, sort_keys=True))
         return
@@ -1368,10 +1427,9 @@ def wait_main() -> None:
             _last_observation = {"repo": repo, "pr_number": pr["number"], "phase": args.phase,
                 "head_sha": before["headRefOid"], "checked_at": datetime.now(timezone.utc).isoformat(),
                 "max_wait_seconds": args.max_wait_seconds, "elapsed_seconds": time.monotonic() - started}
-            checks = read_checks(repo, pr["number"], before["headRefOid"])
-            checks = phase_checks(repo, before, checks, args.phase, deferred_policy)
-            _last_observation["checks"] = checks
-            native = read_native_actions(repo, before["headRefOid"], checks)
+            checks, native = read_validation_checks(
+                repo, before, args.phase, deferred_policy, args.require_check, args.advisory_review_workflow,
+            )
             evaluated = [check for check in checks if not check.get("deferred")]
             pending = [
                 check
@@ -1508,6 +1566,7 @@ def wait_main() -> None:
                 deferred_policy=deferred_policy,
                 native=native,
                 required_reviewers=args.require_reviewer,
+                advisory_workflows=args.advisory_review_workflow,
             )
             print(json.dumps(receipt, indent=2, sort_keys=True))
             return
