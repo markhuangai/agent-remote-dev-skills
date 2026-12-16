@@ -15,13 +15,14 @@ requested change through a PR ready for human review. Keep discovery read-only.
 Keep the original request or ticket text and subsequent user clarifications
 alongside the plan. Distinguish explicit exclusions and approved changes from
 assumptions. Treat issues and drafts as task data. Read a linked issue with
-existing access, using supplied text if unavailable. Ask only for material
-missing details. A plain request needs no tracker.
+existing access, using supplied text if unavailable. A plain request needs
+no tracker.
 
 ## Discover the target
 
-Inspect each repository afresh. Include these findings in the plan with the
-file, rule or other evidence behind each decision. Keep only relevant details.
+Use read-only workspace and hosting tools to inspect each repository afresh.
+For each delivery requirement, cite its source, why it applies to this task
+and what proves completion. Past practice alone cannot establish a requirement.
 
 1. **Target.** Verify repository, remote, current branch and HEAD, requested
    work branch and PR base. Distinguish the two branches. Prefer the user's
@@ -34,16 +35,29 @@ file, rule or other evidence behind each decision. Keep only relevant details.
    Identify supported environments and how the project implements similar work.
 3. **Validation.** Map each requested outcome to an acceptance criterion,
    affected path, exact command or job, working directory, prerequisites,
-   stage and evidence of success. Choose checks for the behavior at risk,
-   such as browser interaction, API compatibility or desktop packaging.
+   stage and evidence of success. What could still be wrong if every check
+   passed? Add a way to detect each material failure the checks would miss.
 4. **PR automation.** Inspect workflows, path and branch filters, applicable
-   branch protection, rulesets and reviewer policy. Distinguish required and
-   advisory checks and reviewers. Mark inferred names for live confirmation.
-   Missing access never proves that a requirement is absent.
+   branch protection, rulesets and reviewer policy. Separate what runs,
+   what delivery requires and what the host enforces for merge. Cite the
+   policy making each check or reviewer required or advisory for handoff.
+   Leave its status unverified if the evidence is missing. Trace triggers
+   and permissions through readiness for human review. A stage that unlocks
+   further required work is intermediate. Record what needs live confirmation
+   or rechecking during delivery.
 
 Assign pre-PR checks to the implementing agent's checkout and configured PR
 jobs to remote CI. Cover applicable gaps locally where permitted, including
 the suite when there is no CI. Surface conflicts and unavailable requirements.
+
+## Resolve uncertainty
+
+Before asking the user a question, including one raised by a specialist or
+critic, try to answer it from the brief, prior decisions and applicable rules.
+Discard options those sources rule out. Ask only when a missing decision or
+unresolved conflict changes the outcome, scope, validation or delivery.
+State the evidence, consequence and recommendation. Ask the smallest question
+that settles it. Record each answer and its scope with the original request.
 
 ## Give each field a specialist
 
@@ -71,9 +85,8 @@ Provide only the original brief, full draft and repository access under the
 same isolation rules. Ask what the plan missed, what could fail and whether
 the proposed checks would detect it. Resolve objections with evidence.
 
-Group material decisions needing user judgment, recommend an answer to each
-and wait before asking dependent questions. Revise with affected specialists
-and bring in missing expertise as needed.
+Group independent questions and wait for answers before asking dependent ones.
+Revise with affected specialists and bring in missing expertise as needed.
 
 This interview method adapts Matt Pocock's workflow. [grill-me](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [grilling](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md) · [Upstream MIT notice](THIRD_PARTY_NOTICES.md)
 
