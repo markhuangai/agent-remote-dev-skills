@@ -12,16 +12,18 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("sdlc-plan", "sdlc-plan-implementation", "plan-audit", "pr-review-loop")
+DELIVERY = ("sdlc-plan-implementation", "plan-audit", "sdlc-verify", "pr-review-loop")
+SKILLS = ("sdlc-setup", "sdlc-plan", *DELIVERY)
 AGENT_PATHS = {"codex": ".agents/skills", "claude-code": ".claude/skills", "opencode": ".agents/skills"}
 
 
 def install_and_verify(
-    project: Path, agent: str, selector: str, expected_skills: tuple[str, ...], environment: dict[str, str]
+    project: Path, agent: str, expected_skills: tuple[str, ...], environment: dict[str, str], *, full_catalog: bool = False
 ) -> None:
     project.mkdir()
-    command = ["npx", "--yes", "skills@1.8.1", "add", str(ROOT), "--skill", selector,
-               "--agent", agent, "--copy", "--yes"]
+    selectors = ("*",) if full_catalog else expected_skills
+    command = ["npx", "--yes", "skills@1.8.1", "add", str(ROOT), "--agent", agent,
+               "--copy", "--yes", "--skill", *selectors]
     result = subprocess.run(command, cwd=project, env=environment, text=True,
                             capture_output=True, check=True, timeout=180)
     installed = project / AGENT_PATHS[agent]
@@ -54,8 +56,13 @@ def main() -> None:
         if missing:
             raise RuntimeError(f"Installer did not discover {sorted(missing)}: {discovery.stdout}")
         for agent in AGENT_PATHS:
-            install_and_verify(workspace / agent, agent, "*", SKILLS, environment)
-            install_and_verify(workspace / f"{agent}-planner", agent, "sdlc-plan", ("sdlc-plan",), environment)
+            install_and_verify(workspace / agent, agent, SKILLS, environment, full_catalog=True)
+            install_and_verify(workspace / f"{agent}-setup", agent, ("sdlc-setup",), environment)
+            install_and_verify(workspace / f"{agent}-planner", agent, ("sdlc-plan",), environment)
+            install_and_verify(workspace / f"{agent}-audit", agent, ("plan-audit",), environment)
+            install_and_verify(workspace / f"{agent}-verify", agent, ("sdlc-verify",), environment)
+            install_and_verify(workspace / f"{agent}-pr", agent, ("pr-review-loop",), environment)
+            install_and_verify(workspace / f"{agent}-delivery", agent, DELIVERY, environment)
 
 
 if __name__ == "__main__":

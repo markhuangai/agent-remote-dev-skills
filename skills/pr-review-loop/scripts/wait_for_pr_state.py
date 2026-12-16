@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wait for a fenced, non-empty, terminal PR check set.
+"""Wait for stable PR checks and reviews, with explicit evidence for repositories without CI.
 
 The gate deliberately distinguishes terminal checks from successful checks. It
 fetches review-activity metadata plus top-level bodies for bounded CodeRabbit
@@ -600,6 +600,8 @@ def required_reviewer_problems(
             reason = "in_progress"
         elif state.get("state") in {"unavailable", "deferred"}:
             reason = "unavailable"
+        elif state.get("state") == "stale":
+            reason = "missing_current_head_review"
         elif state.get("completed_current_head"):
             continue
         elif (state.get("reviewed_current_head")
@@ -848,6 +850,42 @@ def stable_hash(value: Any) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def read_local_test_evidence(
+    path: str | None, head: str, phase: str, required_checks: list[str],
+    checks: list[dict[str, Any]], native: dict[str, Any],
+) -> tuple[str | None, bool]:
+    if path is None:
+        return None, False
+    if phase != "full" or required_checks:
+        raise GateError("Local results cannot replace required or deferred remote checks.")
+    if checks or native["runs"] or native["blockers"] or native["failures"]:
+        raise GateError("Remote checks appeared. Recheck repository policy and observe them without --local-test-results.")
+    try:
+        results = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise GateError(f"Could not read local test results: {error}") from error
+    if not isinstance(results, dict) or results.get("head_sha") != head or not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise GateError("Local test results must identify the exact current PR head.")
+    tests = results.get("tests")
+    if not isinstance(tests, list) or not tests or any(
+        not isinstance(test, dict) or not isinstance(test.get("command"), str) or not test["command"].strip()
+        or type(test.get("exit_code")) is not int
+        for test in tests
+    ):
+        raise GateError("Local test results must include commands with integer exit codes.")
+    return stable_hash(results), all(test["exit_code"] == 0 for test in tests)
+
+
+def local_test_fingerprint(
+    path: str | None, head: str, phase: str, required_checks: list[str],
+    checks: list[dict[str, Any]], native: dict[str, Any],
+) -> str | None:
+    fingerprint, passed = read_local_test_evidence(path, head, phase, required_checks, checks, native)
+    if fingerprint and not passed:
+        raise GateError("Receipt verification requires passing local tests.")
+    return fingerprint
+
+
 def check_fingerprint(checks: list[dict[str, Any]]) -> tuple[tuple[str, ...], ...]:
     keys = (
         "name",
@@ -985,6 +1023,7 @@ def observe_stable_period(
     stable_since: float | None,
     observed_at: float,
     reviewer_pending: tuple[str, ...] | list[str] = (),
+    local_validation: bool = False,
 ) -> tuple[
     bool,
     tuple[tuple[str, ...], ...],
@@ -992,7 +1031,7 @@ def observe_stable_period(
     float | None,
     float,
 ]:
-    if not checks or pending or reviewer_pending:
+    if (not checks and not local_validation) or pending or reviewer_pending:
         return False, (), (), None, 0
     if (
         not seen
@@ -1094,6 +1133,7 @@ def terminal_receipt(
     native: dict[str, Any] | None = None,
     required_reviewers: list[str] | None = None,
     advisory_workflows: list[str] | None = None,
+    local_fingerprint: str | None = None,
 ) -> dict[str, Any]:
     native = native or {"runs": [], "blockers": [], "failures": [], "fingerprint": stable_hash([])}
     evaluated = [check for check in checks if not check.get("deferred")]
@@ -1152,6 +1192,9 @@ def terminal_receipt(
         "stable_source": stable_source,
         "checks": checks,
     }
+    if local_fingerprint:
+        receipt["local_tests_passed"] = True
+        receipt["local_test_fingerprint"] = local_fingerprint
     if receipt_revalidated:
         receipt["receipt_revalidated"] = True
     return receipt
@@ -1166,6 +1209,7 @@ def verify_terminal_receipt(
     deferred_policy: dict[str, Any] | None = None,
     required_reviewers: list[str] | None = None,
     advisory_workflows: list[str] | None = None,
+    local_test_results: str | None = None,
 ) -> dict[str, Any] | None:
     if baseline.get("phase", "full") != phase:
         raise GateError("The receipt belongs to a different validation phase.")
@@ -1193,7 +1237,12 @@ def verify_terminal_receipt(
         raise GateError("Native Actions state became nonterminal or inconsistent during receipt verification.")
     if baseline.get("native_actions_fingerprint") != native["fingerprint"]:
         raise GateError("The native Actions fingerprint changed or is missing from the terminal receipt.")
-    if not checks:
+    local_fingerprint = local_test_fingerprint(
+        local_test_results, expected_head, phase, required_checks or [], checks, native,
+    )
+    if baseline.get("local_test_fingerprint") != local_fingerprint:
+        raise GateError("Local test evidence changed after the terminal receipt.")
+    if not checks and not local_fingerprint:
         raise GateError("The current head has no observed checks during receipt verification.")
     evaluated = [check for check in checks if not check.get("deferred")]
     pending = [
@@ -1252,6 +1301,7 @@ def verify_terminal_receipt(
         native=native,
         required_reviewers=required_reviewers,
         advisory_workflows=advisory_workflows,
+        local_fingerprint=local_fingerprint,
     )
 
 
@@ -1291,26 +1341,28 @@ def wait_status(
     quiet_seconds: float,
     reviewer_pending: tuple[str, ...] | list[str] = (),
     approval_fast_path: bool = False,
+    local_passed: bool | None = None,
 ) -> str:
-    if not checks:
+    if not checks and local_passed is None:
         return "checks=0; waiting for workflow registration"
+    source = "all_terminal"
+    if local_passed is not None:
+        source = "local_tests=pass" if local_passed else "local_tests=fail"
     if pending:
         names = ", ".join(check.get("name") or "unnamed" for check in pending[:3])
         return f"checks={len(checks)} pending={len(pending)} ({names})"
     if reviewer_pending:
         return (
-            f"checks={len(checks)} all_terminal reviewers_in_progress="
+            f"checks={len(checks)} {source} reviewers_in_progress="
             f"{','.join(reviewer_pending)}"
         )
-    blocking = [
-        check
-        for check in checks
-        if (check.get("bucket") or "").lower() not in NONBLOCKING_BUCKETS
-    ]
+    blocking = sum((check.get("bucket") or "").lower() not in NONBLOCKING_BUCKETS for check in checks)
+    if local_passed is False:
+        blocking += 1
     remaining = max(quiet_seconds - stable_for, 0)
     approval = "reviewer_approval_fast_path=true " if approval_fast_path else ""
     return (
-        f"checks={len(checks)} all_terminal blocking={len(blocking)} "
+        f"checks={len(checks)} {source} blocking={blocking} "
         f"{approval}"
         f"stable_for={stable_for:g}s stable_source={stable_source} "
         f"minimum_remaining={remaining:g}s"
@@ -1320,7 +1372,7 @@ def wait_status(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Wait for a fenced, non-empty, terminal PR check set and PR "
+            "Wait for stable PR validation evidence and PR "
             "review-activity metadata, including Codex and CodeRabbit "
             "terminal indicators."
         )
@@ -1329,6 +1381,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--pr", help="PR number, URL, or branch.")
     parser.add_argument("--phase", choices=("review", "full"), default="full")
     parser.add_argument("--require-check", action="append", default=[], help="Exact check name that must exist and pass.")
+    parser.add_argument("--local-test-results", metavar="PATH",
+                        help="Local results for this exact head when no CI applies. Failures permit diagnosis only.")
     parser.add_argument("--require-reviewer", action="append", default=[], help="Required GitHub reviewer login, or codex/coderabbit alias.")
     parser.add_argument("--advisory-review-workflow", action="append", default=[],
                         help="Exact .github/workflows/ path of a verified, dedicated advisory reviewer workflow.")
@@ -1345,6 +1399,8 @@ def parse_args() -> argparse.Namespace:
         help="Refetch once and require an unchanged prior terminal receipt.",
     )
     args = parser.parse_args()
+    if args.local_test_results is not None and (args.phase != "full" or args.require_check):
+        parser.error("--local-test-results requires full validation with no required remote checks")
     if any(not re.fullmatch(r"\.github/workflows/[^/\\\s]+\.ya?ml", path) for path in args.advisory_review_workflow):
         parser.error("--advisory-review-workflow must be an exact .github/workflows/ YAML path")
     args.advisory_review_workflow = sorted(set(args.advisory_review_workflow))
@@ -1400,7 +1456,7 @@ def wait_main() -> None:
     if baseline is not None:
         receipt = verify_terminal_receipt(
             repo, pr, baseline, args.phase, args.require_check, deferred_policy,
-            args.require_reviewer, args.advisory_review_workflow,
+            args.require_reviewer, args.advisory_review_workflow, args.local_test_results,
         )
         if receipt is not None:
             print(json.dumps(receipt, indent=2, sort_keys=True))
@@ -1430,6 +1486,10 @@ def wait_main() -> None:
             checks, native = read_validation_checks(
                 repo, before, args.phase, deferred_policy, args.require_check, args.advisory_review_workflow,
             )
+            local_fingerprint, local_passed = read_local_test_evidence(
+                args.local_test_results, before["headRefOid"], args.phase, args.require_check, checks, native,
+            )
+            has_validation = bool(checks or local_fingerprint)
             evaluated = [check for check in checks if not check.get("deferred")]
             pending = [
                 check
@@ -1438,7 +1498,7 @@ def wait_main() -> None:
             ]
             pending += [problem for problem in required_check_problems(checks, args.require_check) if problem["reason"] == "missing"]
             pending += [{**problem, "name": problem.get("job_name") or f"Actions run {problem.get('run_id')}", "bucket": "pending"} for problem in native["blockers"]]
-            if checks and not pending:
+            if has_validation and not pending:
                 current_watermark, current_reviewers = read_activity_snapshot(
                     repo, pr["number"], before["headRefOid"], args.require_reviewer
                 )
@@ -1502,6 +1562,8 @@ def wait_main() -> None:
             continue
 
         current_checks = (*check_fingerprint(checks), ("native_actions", native["fingerprint"]))
+        if local_fingerprint:
+            current_checks += (("local_tests", local_fingerprint),)
         observed_at = time.monotonic()
         seen, prior_checks, prior_watermark, stable_since, live_stable_for = observe_stable_period(
             checks,
@@ -1514,6 +1576,7 @@ def wait_main() -> None:
             stable_since,
             observed_at,
             reviewer_pending,
+            local_validation=bool(local_fingerprint),
         )
         historical = (
             historical_stable_seconds(evaluated, current_watermark, datetime.now(timezone.utc))
@@ -1528,19 +1591,18 @@ def wait_main() -> None:
                 age = (datetime.now(timezone.utc) - max(timestamps)).total_seconds()
                 historical = min(historical, age) if age >= 0 else None
         stable_for, stable_source = effective_stable_seconds(live_stable_for, historical)
-        print(
-            f"[wait] head={head[:12]} "
-            f"{wait_status(checks, pending, stable_for, stable_source, args.quiet_seconds, reviewer_pending, approval_fast_path)}",
-            file=sys.stderr,
-            flush=True,
+        status = wait_status(
+            checks, pending, stable_for, stable_source, args.quiet_seconds,
+            reviewer_pending, approval_fast_path, local_passed=local_passed if local_fingerprint else None,
         )
+        print(f"[wait] head={head[:12]} {status}", file=sys.stderr, flush=True)
 
         registration_ready = (
             time.monotonic() - head_since >= args.registration_grace_seconds
             or historical is not None
         )
         gate_open = (
-            bool(checks)
+            has_validation
             and not pending
             and not reviewer_pending
             and registration_ready
@@ -1567,12 +1629,16 @@ def wait_main() -> None:
                 native=native,
                 required_reviewers=args.require_reviewer,
                 advisory_workflows=args.advisory_review_workflow,
+                local_fingerprint=local_fingerprint if local_passed else None,
             )
+            if local_fingerprint and not local_passed:
+                receipt["local_tests_passed"] = False
+                receipt["blocking_checks"].append({"name": "Local tests", "bucket": "fail", "reason": "nonzero_exit"})
             print(json.dumps(receipt, indent=2, sort_keys=True))
             return
 
         quiet_remaining = None
-        if checks and not pending and not reviewer_pending and not approval_fast_path:
+        if has_validation and not pending and not reviewer_pending and not approval_fast_path:
             quiet_remaining = max(args.quiet_seconds - stable_for, 0)
         registration_remaining = max(
             args.registration_grace_seconds - (time.monotonic() - head_since), 0

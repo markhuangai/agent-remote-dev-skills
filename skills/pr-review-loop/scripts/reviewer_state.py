@@ -137,12 +137,16 @@ def codex_head_summary(comments: list[dict[str, Any]], current_head: str) -> dic
         return {"state": "unavailable", "in_progress": False, "completed_current_head": False}
     entries = list(payload.values())
     current = all(entry.get("commit_sha") == current_head for entry in entries)
-    active = not current or any(entry.get("status") in {"running", "queued", "pending", "in_progress"} for entry in entries)
-    complete = current and all(entry.get("status") == "completed" for entry in entries)
-    state = "in_progress" if active else "unavailable"
-    if complete:
+    complete = all(entry.get("status") == "completed" for entry in entries)
+    if current and complete:
         state = "approved" if all(entry.get("has_any_findings") is False for entry in entries) else "reviewed"
-    return {"state": state, "in_progress": active, "completed_current_head": complete,
+    elif complete and all(entry.get("commit_sha") and entry["commit_sha"] != current_head for entry in entries):
+        state = "stale"
+    elif not current or any(entry.get("status") in {"running", "queued", "pending", "in_progress"} for entry in entries):
+        state = "in_progress"
+    else:
+        state = "unavailable"
+    return {"state": state, "in_progress": state == "in_progress", "completed_current_head": current and complete,
             "head_summary": payload, "head_summary_at": event[1]}
 
 

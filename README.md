@@ -1,18 +1,37 @@
 # Agent Remote Dev Skills
 
-Installable skills for creating a specialist-reviewed implementation plan and
-delivering an agreed plan through a tested GitHub pull request in your coding CLI.
+Run an SDLC workflow in one coding CLI on a workstation, remote agent or bot.
+Install the skills once for a shared agent. Each task uses the target repository's
+instructions, branch policy, test commands and review requirements.
 
-Supply the plan once. The agent validates it against the repository, implements
-it, obtains an independent conformance audit, runs the required checks, opens a
-PR, and waits for current-head CI and configured automated reviews. It asks only
-when an indispensable decision prevents correct execution. No planning-mode
-entry or separate plan-approval cycle is required.
+Start with an idea, ticket or existing plan. Review the proposed change and
+delivery steps, then authorize delivery once. Two independent reviewers check
+the implementation before publication. The agent handles tests, GitHub PR
+creation, CI and review fixes, then stops when the PR is ready for human review.
 
 ## Install
 
 Use the [Agent Skills CLI](https://github.com/vercel-labs/skills) with Node.js
-22.20 or later. Install the complete workflow into your project:
+22.20 or later. Existing skills with the same names may be replaced. Inspect
+custom copies before installing.
+
+For guided setup, install only `sdlc-setup` in the agent's user account. Replace
+`codex` with the installer ID for your CLI. Omit `--global` for project scope.
+
+```bash
+npx --yes skills@1.8.1 add markhuangai/agent-remote-dev-skills --agent codex --global --copy --yes --skill sdlc-setup
+```
+
+In a session that can see the new skill, ask for the stages your agent needs.
+
+```text
+$sdlc-setup Preview a shared bot installation for delivering supplied plans through PR review.
+$sdlc-setup Install planning and delivery for this agent across repositories.
+```
+
+Setup checks existing installations and selects dependencies for the requested
+stages. For a disposable runner, use its proposed command during startup. Setup
+is optional. To install the complete catalog directly into one project, run
 
 ```bash
 npx skills add markhuangai/agent-remote-dev-skills --skill '*' -a codex -y
@@ -31,6 +50,7 @@ List the catalog without installing, or install a standalone module:
 ```bash
 npx skills add markhuangai/agent-remote-dev-skills --list
 npx skills add markhuangai/agent-remote-dev-skills --skill sdlc-plan -a codex -y
+npx skills add markhuangai/agent-remote-dev-skills --skill sdlc-verify -a codex -y
 npx skills add markhuangai/agent-remote-dev-skills --skill pr-review-loop -a codex -y
 ```
 
@@ -38,22 +58,33 @@ Installation uses `SKILL.md` packages. See the installer's
 [supported agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 for other CLIs. Host permissions, skill invocation syntax, and independent-agent
 capabilities vary. A supported install target does not guarantee every workflow
-capability. Existing skills with the same names may be replaced by the installer;
-review your local versions before installing.
+capability.
 
 ## Skills
 
 | Skill | Purpose | Dependencies |
 | --- | --- | --- |
-| [sdlc-plan](skills/sdlc-plan/SKILL.md) | Create or refine a plan with task-specific specialists and grill the draft. | Separate agent sessions for a final plan. |
-| [sdlc-plan-implementation](skills/sdlc-plan-implementation/SKILL.md) | Execute a supplied plan through PR delivery and verified automated gates. | Both modules below; independent auditor capability. |
-| [plan-audit](skills/plan-audit/SKILL.md) | Read-only, independent implementation-to-plan conformance audit. | Host-supported separate agent or independent CLI session. |
+| [sdlc-setup](skills/sdlc-setup/SKILL.md) | Check an agent and install selected stages for one or many repositories. | Agent Skills CLI for installation. |
+| [sdlc-plan](skills/sdlc-plan/SKILL.md) | Discover the target's requirements and agree on a delivery plan. | Specialists and a fresh independent critic. |
+| [sdlc-plan-implementation](skills/sdlc-plan-implementation/SKILL.md) | Deliver an authorized plan through a tested PR. | All three modules below and the repository's test tools. |
+| [plan-audit](skills/plan-audit/SKILL.md) | Check implementation and planned tests against the exact plan. | Git and a fresh read-only subagent. |
+| [sdlc-verify](skills/sdlc-verify/SKILL.md) | Check original user outcomes, regressions and code quality against repository evidence. | Git and a separate fresh read-only subagent. |
 | [pr-review-loop](skills/pr-review-loop/SKILL.md) | Validate findings, fix blockers, and monitor current-head checks and reviews. | Git, GitHub CLI, Python 3.12+. |
 
-The execution workflow requires `sdlc-plan-implementation`, `plan-audit`, and
-`pr-review-loop`. The installer does not automatically resolve skill dependencies.
-Use the complete-workflow command to install them together. `sdlc-plan` can be
-installed independently.
+For a bot that receives plans, install the four delivery skills together.
+The installer does not resolve dependencies automatically. Add `sdlc-plan`
+for the full cycle. Each reviewer can also be installed independently.
+
+```bash
+npx --yes skills@1.8.1 add markhuangai/agent-remote-dev-skills --agent codex --copy --yes \
+  --skill sdlc-plan-implementation plan-audit sdlc-verify pr-review-loop
+```
+
+The active CLI chooses the models. Each round starts distinct read-only
+sessions on the same source, without inherited history or the other reviewer's
+conclusions. No extra subscription, API key or review workflow is required.
+Host usage limits still apply. An explicitly configured alternative must
+preserve the same isolation and evidence. Missing reviewers block delivery.
 
 ## Use
 
@@ -63,17 +94,27 @@ Invoke `sdlc-plan` explicitly in the target project. Either a plain request or a
 linked issue can start the workflow. For example, in Codex:
 
 ```text
-$sdlc-plan Plan a dry-run mode for the import command.
-$sdlc-plan Plan the change described in https://github.com/OWNER/REPO/issues/123.
+$sdlc-plan Plan a dry-run mode for the import command. Stop after planning.
+$sdlc-plan Plan https://github.com/OWNER/REPO/issues/123 through a PR targeting release/2.x. Wait for my delivery approval.
 ```
 
 Use `/sdlc-plan` in Claude Code or `@sdlc-plan` in OpenCode v2. If the host
 lacks an invocation control for skills, explicitly ask it to use `sdlc-plan`.
-The lead planner asks the user about unresolved decisions, then gets every
-participating specialist's agreement on the same revision. When a needed review
-is unavailable, it presents a provisional draft. The plan appears in chat by
-default. To start delivery, identify the final plan in a separate request to
-`sdlc-plan-implementation`.
+The planner preserves the original request and clarifications. It traces the
+affected components, work branch, PR base, dependencies, checks and reviewer
+policy. Each requested outcome gets a check, location, stage and expected
+evidence. For example, a desktop packaging change may require a platform build
+in CI while an API change in the same repository needs local integration tests.
+
+Specialists draft the plan and a fresh critic checks it against the request.
+Every participant must agree to the same revision. Edits reopen review.
+Unresolved objections or missing reviews leave a provisional plan.
+
+For planning alone, stop at the plan. For delivery, approve the exact final
+revision and the stated actions in one message. For example, “I approve
+revision 2 for delivery through a PR ready for human review, including the
+listed commits, pushes and review fixes.” The planner then hands off directly
+to `sdlc-plan-implementation`. Design approval alone does not authorize delivery.
 
 Claude Code and OpenCode v2 use the host-specific `disable-model-invocation`
 field. The `skill-creator` quick validator rejects that field. This repository
@@ -83,64 +124,90 @@ validates the CLI package with its own validator and installation smoke test.
 
 Start your coding CLI in the target repository with Git, authenticated GitHub CLI
 access, Python 3.12+, the project's test tools, and permission to publish a branch
-and PR. The host must allow an independent read-only auditor session.
+and PR. The host must support separate read-only review sessions.
 
 Use your CLI's native skill invocation, or explicitly ask it to load the named
 skill. For example, in Codex:
 
 ```text
-$sdlc-plan-implementation Implement the refined plan in docs/approved-plan.md.
+$sdlc-plan-implementation Deliver the dry-run behavior from issue #123 using docs/approved-plan.md.
 Commit and push the change, open a PR, and wait for CI and configured automated reviews.
 ```
 
 In Claude Code:
 
 ```text
-/sdlc-plan-implementation Implement the refined plan in docs/approved-plan.md
+/sdlc-plan-implementation Implement issue #123 using the plan in docs/approved-plan.md
 through PR delivery, including CI and configured automated reviews.
 ```
 
-You can also include the entire plan inline or explicitly identify the approved
-plan in the conversation. The file path above is an example in your target
-project. A useful plan states its goal, scope, acceptance criteria, dependencies,
-and validation expectations; discoverable paths and commands are resolved from
-the repository.
+You can also provide the request and plan inline or identify them in the
+conversation. A ticket is optional. If a supplied plan is the entire request,
+say so. When a separate brief exists, the verifier needs its original text
+and scope decisions to catch omissions in the plan.
 
-For a standalone audit or an existing PR:
+For standalone reviews, use the relevant skill directly.
 
 ```text
 Use plan-audit with the supplied plan, this repository, and base commit <SHA>.
+Use sdlc-verify to check the implementation against the original request above and base commit <SHA>.
 Use pr-review-loop on PR <number> to fix in-scope blockers and verify configured gates.
 ```
 
 ## Execution and handoff
 
-```text
-Supplied plan -> Read-only preflight -> Implement -> Independent audit -> Check
-  -> Commit/push -> Open PR -> Review/fix/recheck -> Human-review handoff
+```mermaid
+flowchart TD
+    A[Approved brief and plan] -->|Preflight passes| B[Implement or fix]
+    B --> C[Plan audit]
+    C -->|Plan gap| B
+    C -->|Conformant| D[Verify requested outcomes and quality]
+    D -->|In-scope defect| B
+    D -->|Verified| E[Run local tests]
+    E -->|Fix required| B
+    E -->|Pass| F[Publish or update PR]
+    F --> G[Verify CI and address feedback]
+    G -->|Required fix| B
+    G -->|Latest commit passes| H[Stop for human review]
 ```
 
 Preflight validates the plan against actual code, applicable instructions,
 workspace state, dependencies, permissions, and the repository's validation
 policy. It resolves routine details automatically. Ambiguous scope, a material
-contradiction, unsafe overlapping changes, a missing module, unavailable auditor,
+contradiction, unsafe overlapping changes, a missing module, unavailable reviewer,
 or unusable required check route blocks editing with a specific next action.
 
-The target branch comes from repository policy, otherwise its verified default
-branch. Test locations and stages come from the target project. Required checks
-and automated reviewers come from its instructions and configuration; recognizing
-Codex or CodeRabbit signals does not make either reviewer a requirement.
+Honor the agreed work branch and PR base. Otherwise determine the base from
+repository policy or the verified default branch. Read applicable instructions
+such as `AGENTS.md` and `CLAUDE.md`, test scripts, workflows and repository
+rules for every task. No reviewer is
+required or exempted by product name.
 
-After every push, the agent requires fresh results for the new head. A terminal
-check set alone is insufficient: required checks must exist and pass, configured
+**Local** means the checkout on the machine doing the implementation, including
+a remote agent server. Run all pre-PR tests there. After the PR opens, verify
+CI remotely. For example, run unit tests in the agent checkout and let PR
+CI run its configured end-to-end suite. When CI lacks that suite, run it
+locally before opening the PR if repository policy permits.
+
+If no remote checks apply, the [review loop](skills/pr-review-loop/references/validation-modes.md#repositories-without-ci)
+uses local test results for the exact PR commit. An existing PR with a failed
+local test can enter diagnosis and repair. Handoff requires passing results
+and all required reviews. A missing expected job or inaccessible configuration
+cannot establish that a repository has no CI.
+
+Any change invalidates both reviews. Recheck the entire change and rerun local
+checks before each fix push. If the request and plan conflict materially, stop
+for a human decision. After each push require fresh results for the new head.
+Required checks must exist and pass, configured
 automated reviews must complete for the current head/cycle, and blocking findings
 must be resolved. Missing, skipped required, failed, unavailable, or stale results
 cannot be reported as success. Non-blocking findings remain visible in the handoff.
 
 The default observation budget is 90 minutes per head, with two-minute polling
 and a three-minute stability window. A timeout produces a blocked handoff with
-pending gates and evidence. Success includes the PR URL/head, audit and check
-results, review dispositions, cleanup status, and any pending human approval.
+pending gates and evidence. Success includes the PR URL and commit, both
+independent decisions, test results, feedback dispositions, cleanup status
+and any pending human approval.
 
 A direct request for this delivery workflow authorizes its scoped edits, commits,
 normal pushes, PR creation, and review fixes. Plan files cannot grant additional
@@ -167,9 +234,10 @@ python3 -m venv .venv
 ```
 
 The smoke check pins `skills@1.8.1` and installs into temporary project
-directories for Codex, Claude Code, and OpenCode. It verifies the packaged
-resources in both the full catalog and planner-only installs. The
-`validate-skills` CI job runs the same checks. Review instruction changes against
+directories for Codex, Claude Code, and OpenCode. It verifies packaged resources
+for the full catalog, setup, planning, both independent reviewers, PR review
+and the delivery set. The `validate-skills` CI job runs the same checks.
+Review instruction changes against
 realistic planning, delivery, dependency, and stale-review scenarios before
 submitting a PR.
 

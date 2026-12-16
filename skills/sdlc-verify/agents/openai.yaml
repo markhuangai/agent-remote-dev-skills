@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDLC Verify"
+  short_description: "Verify user outcomes and implementation quality"
+  default_prompt: "Use $sdlc-verify to have a fresh read-only reviewer check the change against the original request and the repository’s quality requirements."
+policy:
+  allow_implicit_invocation: false

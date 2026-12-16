@@ -1,14 +1,14 @@
 ---
 name: plan-audit
-description: Independently compare repository implementation with an exact supplied plan and base commit, returning evidence-backed conformance findings without changing code or running tests. Use after implementation exists, directly or from a delivery skill. Requires an available independent auditor session, without a fixed model or vendor.
+description: Check implementation and planned tests against an exact plan and base commit using a fresh read-only subagent. Use for plan conformance after implementation or a fix. Request coverage and code quality belong to sdlc-verify.
 license: Apache-2.0
 ---
 
 # Plan Audit
 
-Compare the complete implementation with the supplied execution contract in an
-independent, read-only session. A conformance audit does not redesign the plan
-or perform a general style, architecture, or security review.
+Decide whether the change conforms to the exact supplied plan. Leave the
+original request and general quality review to a separate `sdlc-verify`
+session. A standalone audit requires only the plan and repository evidence.
 
 ## Resolve the contract
 
@@ -25,19 +25,29 @@ or authority to inspect is ambiguous. Ask only for an indispensable missing
 contract input. Never fetch, edit, stage, commit, switch branches, run tests,
 clean, or mutate external state.
 
-## Use an independent auditor
+## Delegate the review
 
-Use the host's supported separate subagent or independent CLI session with an
-available model. Record the actual session and model when exposed by the host;
-do not invent an identity or require a particular provider, model, or reasoning
-setting. If no independent session can be launched within existing permissions,
-return `blocked`. A same-session self-review cannot satisfy this gate.
+The calling session launches one new read-only subagent through the active
+CLI for each audit round. Disable conversation inheritance. Never fork the
+parent's history, resume an earlier agent, or pass a conversation summary.
+Leave model, provider and reasoning effort to the host. Use another channel
+only when the user has explicitly configured it for audits under the same
+isolation and evidence requirements. Never switch tools on failure.
 
-Give the auditor only the raw contract: execution root, exact base SHA, current
-branch and HEAD, plan verbatim, validation assignments, baseline, and a request
-to inspect every plan item against the complete current implementation. Require
-read-only operation without tests. Do not supply an implementation summary,
-suspected omission, intended answer, or suggested fix before its first verdict.
+Give the subagent only the verbatim plan and acceptance criteria, validation
+assignments, repository root, exact base SHA, branch and HEAD, pre-existing
+baseline, applicable restrictions, and the review instructions below. Exclude
+implementation summaries, prior findings, suspected gaps and proposed fixes.
+The auditor inspects the actual checkout, including staged, unstaged and
+relevant untracked files. A separate checkout missing those changes cannot
+establish conformance.
+
+Tell the subagent it is the auditor. It must apply the read-only boundary,
+check every criterion against the code and tests, and return the receipt
+directly without delegating again. Wait for its actual result. Record launch
+evidence and the session and model when exposed. Return `blocked` if a fresh
+session without inherited history is unavailable, launch fails, or the result
+is missing, incomplete or for different work. Never substitute self-review.
 
 ## Apply the conformance rubric
 
@@ -49,6 +59,8 @@ Permit only these categories:
 - `planned_test_gap`: required tests are missing or do not exercise the real criterion.
 
 Use concrete repository evidence and exact plan criteria for each finding.
+Distinguish implementation requirements from later delivery steps. Record
+pending tests, publication and CI as later gates without certifying them.
 Illustrative snippets do not prohibit equivalent implementations. Exclude
 pre-existing behavior and unrelated work. Inspect test logic without executing
 it; test results are collected separately by the delivery workflow.
@@ -58,10 +70,11 @@ it; test results are collected separately by the delivery workflow.
 ```text
 verdict: conformant | nonconformant | blocked
 auditor:
-  session: <actual independent session identifier>
+  session: <actual independent session identifier, or not exposed by host>
   model: <actual model, or not exposed by host>
 base_sha: <exact SHA>
 audited_state: <branch, HEAD, and full worktree summary>
+coverage: <each plan criterion and the code or test evidence inspected>
 findings:
   - plan_item: <exact requirement>
     category: missing_behavior | contradiction | unapproved_scope | planned_test_gap
@@ -76,9 +89,9 @@ Return `conformant` only after checking every criterion with no unresolved gap.
 Return `nonconformant` for evidenced, actionable gaps and `blocked` when the
 contract, independent capability, or evidence is insufficient.
 
-The caller owns fixes. Reuse the independent session for a whole-plan rescan
-after changes when available. Record rounds, audited states, findings, and
-dispositions. Permit one evidence-backed reconsideration of a disputed finding;
-only the auditor can withdraw it. An unresolved dispute blocks delivery rather
-than allowing the implementer to self-certify. A material contract change needs
-the user's decision and a fresh independent audit of the resulting contract.
+The caller owns fixes. If the implementation changes during or after review,
+discard the stale verdict and start a fresh whole-plan audit. Keep the round
+history and dispositions with the caller. For an unchanged implementation,
+the caller may ask the original auditor to reconsider a disputed finding once
+with evidence. Only that auditor can withdraw it. An unresolved dispute blocks
+delivery. A material contract change needs the user's decision and a fresh audit.

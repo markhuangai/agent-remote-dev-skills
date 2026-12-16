@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from reviewer_state import summarize_reviewers
+from reviewer_state import reviewers_in_progress, summarize_reviewers
 from wait_for_pr_state import required_reviewer_problems, terminal_receipt, verify_terminal_receipt, GateError
 
 
@@ -108,6 +108,28 @@ class ConfiguredReviewerTest(unittest.TestCase):
     def test_head_specific_review_before_ci_start_is_accepted(self):
         summary = self.summarize(required=("codex",), comments=[self.codex_summary()])
         self.assertTrue(self.receipt(summary, ["codex"])["required_reviewers_satisfied"])
+
+    def test_completed_previous_review_cannot_hold_an_optional_reviewer_open(self):
+        previous = self.codex_summary(head="b" * 40)
+        summary = self.summarize(required=(), comments=[previous])
+        self.assertEqual([], reviewers_in_progress(summary))
+        self.assertFalse(summary["codex"]["completed_current_head"])
+        for checks in ([], self.checks):
+            with self.subTest(checks=checks):
+                self.assertTrue(self.receipt(summary, [], checks)["required_reviewers_satisfied"])
+                self.assertFalse(self.receipt(summary, ["codex"], checks)["required_reviewers_satisfied"])
+
+    def test_new_review_activity_after_historical_summary_still_blocks(self):
+        previous = self.codex_summary(head="b" * 40)
+        reaction = {"user": previous["author"], "content": "EYES", "createdAt": "2026-11-14T10:05:00Z"}
+        summary = self.summarize(required=(), comments=[previous], reactions=[reaction])
+        self.assertEqual(["codex"], reviewers_in_progress(summary))
+
+    def test_current_submission_cannot_complete_an_old_structured_review(self):
+        review = self.review()
+        review["author"]["login"] = "chatgpt-codex-connector[bot]"
+        summary = self.summarize(required=("codex",), comments=[self.codex_summary(head="b" * 40)], reviews=[review])
+        self.assertFalse(self.receipt(summary, ["codex"])["required_reviewers_satisfied"])
 
     def test_partial_structured_review_keeps_gate_closed_after_code_review(self):
         review = self.review()

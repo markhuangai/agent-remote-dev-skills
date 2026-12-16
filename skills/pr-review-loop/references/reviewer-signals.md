@@ -15,8 +15,10 @@ no-findings summary. A submitted review for the exact head also completes a
 review. Timestamp-only signals must belong to the current head's check cycle;
 old approvals and unchanged comment counts do not certify a new push.
 
-When Codex publishes its `codex-review-state:v1` structured summary, require every
-registered review (including code and security) to complete for the current SHA.
+When Codex is required and publishes its `codex-review-state:v1` structured
+summary, require every registered review to complete for the current SHA.
+Completed summaries for older commits count as history. They cannot satisfy a
+required review or keep an optional reviewer active on their own.
 An explicit current-head summary can certify a review completed before queued CI
 started. A partial summary keeps the gate closed even if a submitted code review
 already exists; malformed or unavailable results cannot certify completion.

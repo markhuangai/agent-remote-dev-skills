@@ -87,6 +87,94 @@ class NativeActionsTest(unittest.TestCase):
         with mock.patch.object(wait_for_pr_state, "gh", side_effect=self.api(**kwargs)):
             return wait_for_pr_state.read_native_actions("owner/repo", self.head, [self.check])
 
+    def test_no_ci_requires_passing_local_results_for_the_exact_head(self):
+        command = {"command": "make test", "exit_code": 0}
+        native = {"runs": [], "blockers": [], "failures": []}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tests.json"
+            for head, tests in [
+                ("b" * 40, [command]), (self.head, []), (self.head, [dict(command, command=" ")]),
+                (self.head, [command, dict(command, exit_code=1)]), (self.head, [dict(command, exit_code=False)]),
+            ]:
+                with self.subTest(head=head, tests=tests), self.assertRaises(wait_for_pr_state.GateError):
+                    path.write_text(json.dumps({"head_sha": head, "tests": tests}))
+                    wait_for_pr_state.local_test_fingerprint(str(path), self.head, "full", [], [], native)
+            path.write_text(json.dumps({"head_sha": self.head, "tests": [command]}))
+            for phase, required, checks, runs in [
+                ("review", [], [], []), ("full", ["unit"], [], []),
+                ("full", [], [self.check], []), ("full", [], [], [self.run]),
+            ]:
+                with self.subTest(phase=phase, required=required, checks=checks, runs=runs), self.assertRaises(wait_for_pr_state.GateError):
+                    wait_for_pr_state.local_test_fingerprint(
+                        str(path), self.head, phase, required, checks, dict(native, runs=runs),
+                    )
+
+    def test_local_evidence_preserves_review_requirements_and_revalidates_without_claiming_ci(self):
+        review = {"id": "R1", "author": {"login": "quality-bot[bot]"}, "state": "APPROVED",
+                  "submittedAt": "2026-08-09T19:00:00Z", "commit": {"oid": self.head}}
+        connections = {name: {"nodes": [], "pageInfo": {"hasNextPage": False}}
+                       for name in ("comments", "reviews", "reviewThreads", "reactions")}
+        connections["reviews"]["nodes"].append(review)
+
+        def github(args, **kwargs):
+            if args[:2] == ["auth", "status"]:
+                return Result()
+            if args[:2] == ["pr", "view"]:
+                return Result(json.dumps(self.pr))
+            if args[:2] == ["pr", "checks"]:
+                return Result(stderr="no checks reported", returncode=1)
+            if "/actions/runs?" in args[-1]:
+                return Result('[{"workflow_runs": []}]')
+            if args[:2] == ["api", "graphql"]:
+                return Result(json.dumps({"data": {"repository": {"pullRequest": connections}}}))
+            raise AssertionError(args)
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(wait_for_pr_state, "run_gh", side_effect=github):
+            path = Path(directory) / "tests.json"
+            results = {"head_sha": self.head, "tests": [{"command": "make test", "exit_code": 0}]}
+            argv = ["wait_for_pr_state.py", "--repo", "owner/repo", "--pr", "7",
+                    "--quiet-seconds", "0", "--registration-grace-seconds", "0", "--max-wait-seconds", "1",
+                    "--require-reviewer", "quality-bot[bot]", "--local-test-results", str(path)]
+
+            def observe(*extra_args):
+                output = io.StringIO()
+                with mock.patch.object(sys, "argv", [*argv, *extra_args]), contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                    wait_for_pr_state.main()
+                return json.loads(output.getvalue())
+
+            failed = dict(results, tests=[*results["tests"], {"command": "make lint", "exit_code": 1}])
+            path.write_text(json.dumps(failed))
+            diagnosis = observe()
+            self.assertEqual("terminal", diagnosis["gate"])
+            self.assertTrue(diagnosis["required_reviewers_satisfied"])
+            self.assertFalse(diagnosis["local_tests_passed"])
+            self.assertNotIn("local_test_fingerprint", diagnosis)
+            self.assertEqual("fail", diagnosis["blocking_checks"][0]["bucket"])
+            baseline = Path(directory) / "receipt.json"
+            baseline.write_text(json.dumps(diagnosis))
+            verify = ("--verify-receipt", str(baseline))
+            with self.assertRaisesRegex(wait_for_pr_state.GateError, "passing"):
+                observe(*verify)
+            path.write_text(json.dumps(results))
+            with self.assertRaisesRegex(wait_for_pr_state.GateError, "Local test evidence changed"):
+                observe(*verify)
+
+            receipt = observe()
+            self.assertEqual("terminal", receipt["gate"])
+            self.assertEqual(0, receipt["observed_check_count"])
+            self.assertFalse(receipt["all_checks_passed"])
+            self.assertTrue(receipt["local_tests_passed"])
+            self.assertTrue(receipt["required_reviewers_satisfied"])
+            self.assertEqual(wait_for_pr_state.stable_hash(results), receipt["local_test_fingerprint"])
+            baseline.write_text(json.dumps(receipt))
+            self.assertTrue(observe(*verify)["receipt_revalidated"])
+            review["commit"]["oid"] = "b" * 40
+            with self.assertRaisesRegex(wait_for_pr_state.GateError, "quality-bot"):
+                observe(*verify)
+            path.write_text(json.dumps(dict(results, tests=[{"command": "make lint", "exit_code": 0}])))
+            with self.assertRaisesRegex(wait_for_pr_state.GateError, "Local test evidence changed"):
+                observe(*verify)
+
     def test_advisory_reviewer_does_not_gate_delivery_or_receipt_revalidation(self):
         path = ".github/workflows/ai-pr-review.yml"
         repo = "owner/repo"
@@ -753,6 +841,12 @@ class WaitForPRStateTest(unittest.TestCase):
         self.assertIn("all_terminal", status)
         self.assertIn("blocking=1", status)
         self.assertNotIn("successful", status)
+
+    def test_local_failure_counts_as_blocking_without_claiming_remote_checks(self):
+        status = wait_for_pr_state.wait_status([], [], 180, "live_observation", 180, local_passed=False)
+        self.assertIn("checks=0", status)
+        self.assertIn("local_tests=fail", status)
+        self.assertIn("blocking=1", status)
 
     def test_check_fingerprint_change_resets_stability(self):
         first = [{"name": "unit", "bucket": "pass", "completedAt": "one"}]

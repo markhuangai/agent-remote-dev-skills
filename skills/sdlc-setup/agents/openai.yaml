@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDLC Setup"
+  short_description: "Choose and install SDLC skills for your agent"
+  default_prompt: "Use $sdlc-setup to check this agent and install the SDLC skills I need across repositories."

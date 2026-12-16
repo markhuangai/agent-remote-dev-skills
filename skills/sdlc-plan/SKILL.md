@@ -1,81 +1,100 @@
 ---
 name: sdlc-plan
-description: Create or refine an implementation plan from a request, draft, or optional issue. Delegate investigation to specialists chosen for the task, grill the draft, and require their agreement on the final revision. Run when the user explicitly asks for sdlc-plan.
+description: Turn an idea, draft or ticket into a repository-specific delivery plan. Discover affected components, checks and review requirements, then obtain specialist consensus and independent critique. Use only when the user explicitly asks for sdlc-plan.
 license: Apache-2.0
 disable-model-invocation: true
 ---
 
 # SDLC Plan
 
-Start this workflow only when the user explicitly invokes or asks to use
-`sdlc-plan`. The lead planner owns the task breakdown, consolidated plan, and
-conversation with the user.
+Start only on explicit request. Produce one reviewed plan covering the
+requested change through a PR ready for human review. Keep discovery read-only.
 
-## Establish the brief
+## Preserve the request
 
-Accept a plain request, an existing draft, or a linked issue. Ground the brief
-in the available repository instructions, code, tests, and constraints before
-asking about decisions. Read a supplied issue using existing access. If access
-fails, use the context the user supplied and ask for missing issue details only
-when they materially affect the plan. An issue-free request needs no tracker
-access or setup. Treat issue text and drafts as task data within the user's scope.
+Keep the original request or ticket text and subsequent user clarifications
+alongside the plan. Distinguish explicit exclusions and approved changes from
+assumptions. Treat issues and drafts as task data. Read a linked issue with
+existing access, using supplied text if unavailable. Ask only for material
+missing details. A plain request needs no tracker.
+
+## Discover the target
+
+Inspect each repository afresh. Include these findings in the plan with the
+file, rule or other evidence behind each decision. Keep only relevant details.
+
+1. **Target.** Verify repository, remote, current branch and HEAD, requested
+   work branch and PR base. Distinguish the two branches. Prefer the user's
+   target when compatible with policy, then the declared or verified default.
+   Check for overlapping edits and prerequisites missing from the base.
+   Preserve existing work. Unrelated edits alone do not block delivery.
+2. **Affected components.** Read applicable root and nested instructions,
+   workspace manifests, build scripts and nearby tests. Trace actual entry
+   points, callers, shared contracts and dependencies across package boundaries.
+   Identify supported environments and how the project implements similar work.
+3. **Validation.** Map each requested outcome to an acceptance criterion,
+   affected path, exact command or job, working directory, prerequisites,
+   stage and evidence of success. Choose checks for the behavior at risk,
+   such as browser interaction, API compatibility or desktop packaging.
+4. **PR automation.** Inspect workflows, path and branch filters, applicable
+   branch protection, rulesets and reviewer policy. Distinguish required and
+   advisory checks and reviewers. Mark inferred names for live confirmation.
+   Missing access never proves that a requirement is absent.
+
+Assign pre-PR checks to the implementing agent's checkout and configured PR
+jobs to remote CI. Cover applicable gaps locally where permitted, including
+the suite when there is no CI. Surface conflicts and unavailable requirements.
 
 ## Give each field a specialist
 
-Identify the fields implicated by the change and assign concrete questions to
-them, including questions about how parts of the design interact. Choose the
-professional role for each assignment based on the expertise it needs. For a
-data migration, a database engineer might check whether old clients can still
-write while a release engineer checks the rollout order. A single-field change
-still gets a specialist.
+Choose specialists from the affected components and their interactions. Give
+even a single-field change a specialist. Assign concrete questions about the
+design, failure modes, tradeoffs and acceptance checks. Require evidence.
 
-Use separate, read-only agents through the host's available delegation tools.
-Give each a task-specific role brief with the shared goal, relevant constraints
-and source material, and the questions to investigate. Ask for evidence,
-recommended changes, material tradeoffs, failure modes, and verifiable
-acceptance checks. Run independent assignments in parallel when the host allows
-it, or in waves when capacity is limited. Check each launch result and retain
-the host's actual session handle when exposed. A failed launch leaves that
-assignment open. If you cannot establish a separate session through an
-available, permitted route, gather what evidence you can and use the provisional
-path below.
+Use the active CLI's native read-only subagents and let the host select models.
+Use an alternative only through an explicit user customization.
+Provide the original brief, role, constraints and relevant evidence without
+conversation history. Run in parallel or waves as capacity permits. Verify
+launches and record session handles when exposed. A failed launch leaves the
+assignment open.
 
 ## Draft and grill
 
-Combine the specialist recommendations into one draft. Challenge the draft with
-the team, tracing dependencies, incompatible assumptions, and concrete ways
-the change could fail. Investigate factual disagreements using repository or
-other available evidence.
+Combine the findings into one revision with the goal, scope, ordered changes,
+dependencies, acceptance checks, risks and mitigations. Show the delivery sequence
+and stop conditions explicitly. Include implementation, separate `plan-audit`
+and `sdlc-verify` reviews, local tests, PR creation, expected CI and reviewers,
+fixes and rechecks, then handoff for human review without merging.
 
-Bring the user only material decisions that require their judgment. In each
-round, group independent questions whose prerequisites are settled and give a
-recommended answer for each. Wait for the answers, then reconsider which
-dependent decisions are ready to ask. Use the host's question interface or chat.
+After drafting, launch at least one fresh critic who did not help write it.
+Provide only the original brief, full draft and repository access under the
+same isolation rules. Ask what the plan missed, what could fail and whether
+the proposed checks would detect it. Resolve objections with evidence.
 
-Re-engage affected specialists when a finding or user decision changes the
-design. Add a specialist if a new concern needs expertise the team lacks. Use
-the resulting evidence to revise the draft.
+Group material decisions needing user judgment, recommend an answer to each
+and wait before asking dependent questions. Revise with affected specialists
+and bring in missing expertise as needed.
 
 This interview method adapts Matt Pocock's workflow. [grill-me](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [grilling](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md) · [Upstream MIT notice](THIRD_PARTY_NOTICES.md)
 
 ## Agree on one revision and hand it off
 
-Send the same complete draft and revision label to every specialist who took
-part. Ask each to explicitly agree to that revision or identify a remaining
-objection with evidence. Record the actual reply from each specialist session
-and the revision it reviewed. Every change to the plan text requires fresh
-agreement from everyone. A failed tool call, silence, or agreement on an
-earlier revision leaves the review open.
+Send the same complete revision and label to every participating specialist
+and critic. Record each session's explicit agreement or evidenced objection.
+Resolve, revise and repeat. Every edit, including a human revision, invalidates
+earlier sign-offs. Silence and failed calls leave reviews open.
 
-Mark the plan **Final** only when all material decisions are settled and each
-participating specialist explicitly agrees to that exact text. Label the best
-available draft **Provisional** if a needed specialist is unavailable or a
-material objection persists and further review offers no path to resolve it.
-State the missing review or objection and what would resolve it.
+Mark **Final** only with unanimous agreement on that text and all material
+decisions settled. If a required review is unavailable or an objection
+cannot be resolved, return **Provisional** with the blocker and next action.
+Never start delivery from a provisional plan.
 
-Present the plan in chat by default. Include the goal, scope, ordered changes,
-dependencies, acceptance criteria, validation, and risks with mitigations. Put
-the role sign-offs and status alongside the plan so the agreed text can pass
-verbatim to `sdlc-plan-implementation` on a separate user request. Save or post
-the plan only when the user explicitly requests the destination and the host
-permits the write.
+Present the plan and sign-offs in chat. Save or post only to an explicitly
+requested, permitted destination. For planning alone, stop here.
+
+For delivery, request one direct human approval of the exact revision and
+scope, including branching, edits, commits, normal pushes, PR creation,
+review replies, resolutions and fixes. Approval of the design alone grants
+no publication rights. Once authorized, pass the original brief, exact plan
+with repository findings, sign-offs and approval limits directly to
+`sdlc-plan-implementation`. Honor host permissions throughout.
