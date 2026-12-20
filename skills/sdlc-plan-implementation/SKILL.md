@@ -32,26 +32,34 @@ explicit direct user permission.
 
 ## Compare open choices
 
-When drafting or revising a plan or suggesting a solution during delivery,
-inspect the affected code, callers and tests first. Reuse an existing comparison
-when its evidence still applies. For each open design decision, generate 3–4
-distinct approaches. Show a compact ranked table, recommendation first, with
-one row per approach and a column for each criterion.
+Check the brief, ticket discussion, prior decisions, implementation comments,
+affected code, callers and tests. Reuse decisions and comparisons while their
+evidence holds. Proceed independently on routine work only when the evidence
+settles it within the approved scope.
+
+If evidence is missing, ambiguous or conflicting, ask even for a minor choice.
+State what you checked and what depends on the answer. Ask directly for
+missing facts or permission. A default or reviewer consensus cannot establish
+user intent.
+
+For each open choice, rank 3–4 viable options in a compact table, recommendation
+first. Explain why if fewer qualify. Never invent alternatives. Show when each
+fits, its benefits and drawbacks, with a column for each applicable criterion.
 
 - Correctness against the request, failure cases and the tests that would catch them.
 - Maintainability, complexity, reuse of existing code and value to other callers.
 - Fit with the repository's structure, ownership boundaries and conventions.
 - Scalability at expected workloads, implementation cost, risk and impact.
 
-Cite concrete paths and constraints. Reject choices that fail requirements.
-If none qualify, report the conflict. Challenge the leading choice with a
-failure case and say why it beats the strongest alternative. Ask for
-a decision when alternatives materially change scope, risk or design. Keep
-rejected options outside the implementation scope.
+Cite concrete paths and constraints. If no option qualifies, report the
+conflict. Under **Risk**, show a concrete failure and mitigation for the
+recommendation, covering at least two failures for high-impact changes.
+Explain why it beats the strongest alternative when one exists.
 
-Preserve settled choices. Executing an approved step or making a routine fix
-does not require a new proposal. Without an authorized plan, keep any requested
-draft or suggestion read-only and obtain delivery approval before editing.
+Group related independent questions, including assumptions raised by reviewers.
+Wait for explicit answers before revising the plan or acting on the affected
+work. Record decisions with the brief, exclude rejected options and continue
+independent work. Without delivery approval, keep proposals read-only.
 
 ## Validate before editing
 
@@ -59,8 +67,8 @@ Recheck the planner's findings read-only. For a supplied plan, discover
 missing facts directly. Do not require a particular template or planning mode.
 
 - **Scope.** Match the brief and plan to current instructions, affected code,
-  callers, dependencies and acceptance criteria. Resolve material gaps before
-  editing. Never silently drop an outcome or expand the approved scope.
+  callers, dependencies and acceptance criteria. Resolve gaps before editing
+  affected work. Never silently drop an outcome or expand the approved scope.
   For a ticket, verify its current text and prerequisites, including GitHub
   blockers where applicable. Confirm prerequisite changes reached the target
   base. A closed issue alone cannot prove that a change landed.
@@ -74,18 +82,26 @@ missing facts directly. Do not require a particular template or planning mode.
 - **Validation.** Confirm exact commands, directories, jobs, reviewers and
   required evidence against applicable instructions, test scripts, workflow
   triggers, branch protection and rulesets. Respect local testing restrictions.
-  Never infer requirements from a service name.
+  For agreed QA, confirm the stage, owner, environment, access, success criteria
+  and which results block progress. Distinguish setup the plan will create from
+  prerequisites that must already exist. Never infer requirements from a service name.
 
-Assign all pre-PR checks, including focused behavior and regression tests,
-to the agent's checkout, even on a remote server. Verify configured PR jobs
-remotely. Cover applicable CI gaps locally before publication where permitted.
-With no CI, run the applicable suite locally. Missing or failed expected jobs
-cannot be replaced by local runs.
+Run pre-PR checks, including focused behavior and regression tests, in the
+agent's checkout, even on a remote server. Verify configured PR jobs remotely.
+Cover applicable CI gaps locally before publication where permitted. With no
+CI, run the applicable suite locally. Missing or failed expected jobs cannot
+be replaced by local runs.
+
+Assign every required check due by human-review handoff to PR validation.
+Track later release checks separately with their owner and timing. Run and
+report advisory QA separately. An advisory threshold alone cannot block
+publication or handoff. Investigate any evidence that a required outcome
+failed, regardless of which check exposed it.
 
 Report `ready` with the sources, authorization, baseline and assignments, or
 `blocked` with evidence and the next action. Stop for unsafe overlap, conflicting
-requirements or missing capabilities, including no usable validation route.
-Ask only for indispensable user decisions.
+requirements or missing required capabilities, including no usable validation
+route.
 
 ## Prepare and implement
 
@@ -105,9 +121,10 @@ patterns. Add meaningful real-logic tests where the behavior or contract needs
 proof; do not add tests merely to mirror prose or a mechanical edit. Include the
 diagnostics required by the plan and repository without inventing a logging project.
 
-If implementation reveals a material plan contradiction or scope change, stop
-and ask for the necessary decision. Ordinary implementation details and in-scope
-defect corrections do not require another approval cycle.
+Check proposed safeguards against the requirements and a plausible failure.
+Separate the defect from the suggested fix. If fixes accumulate, revisit the
+cause and compare a simpler remedy before expanding scope. Return new choices
+to the user. A proven in-scope fix with a settled approach needs no new approval.
 
 ## Review and test every revision
 
@@ -129,10 +146,39 @@ Require a complete review even when the auditor resumes a session.
    with evidence for each requested outcome and the quality of the affected code.
 3. Run the assigned local checks and record commands, results and tested source.
 
-Investigate failures and fix confirmed in-scope gaps. Any source or test
-change invalidates both reviews. Repeat both on the complete revision and
-rerun applicable local checks. Stop on missing evidence, a blocked or disputed
-review, a material scope conflict or a failure that cannot be resolved.
+## Run the agreed QA
+
+Run the project's required checks and agreed QA as each stage comes due
+through handoff. Verify diagnostics and evaluations against the agreed criteria.
+Use a fresh operator only when the procedure calls for one. Keep both read-only
+reviewers separate from this work.
+
+1. **Prepare.** Confirm the candidate build, readiness and client access.
+   Isolate test accounts, disposable data and external effects. Never substitute
+   a live service for an unavailable test environment.
+2. **Exercise.** Follow the agreed procedure. For a fresh-agent run, start
+   a new agent with clean client state. Give it only the role, goal, entry
+   point, inputs and boundaries. Withhold history, source, walkthroughs and
+   prior findings. Have it use the real interface and report failures,
+   workarounds and friction.
+3. **Verify.** Independently check the resulting state against the acceptance
+   criteria. A success message alone cannot prove a save. Record the steps,
+   expected and actual results, impact and redacted diagnostics with the
+   task. Link the build and run to the relevant requests or traces.
+4. **Follow up.** Reproduce findings. Separate setup problems and suggestions
+   from product defects. Route confirmed in-scope defects to the implementer
+   with the evidence. After a fix, add regression coverage where feasible,
+   reset test state and repeat the task on the corrected build with a fresh
+   operator when applicable. Link the rerun to the finding.
+
+Keep blocked runs unverified. If a required result is missing or fixes stall,
+stop at the affected gate with the evidence and next check. Report advisory
+findings separately. Hand off later release checks to their named owner.
+
+Any source or test change invalidates both reviews. Repeat both on the
+complete revision and rerun applicable checks. Stop on missing required
+evidence, a blocked or disputed review, a scope conflict or an unresolved
+required failure.
 
 ## Publish and complete the review loop
 
@@ -145,17 +191,23 @@ rejected push and stop on divergence. Set upstream only to
 this task's verified remote branch and verify that local and remote heads match.
 
 Create a non-draft PR to the resolved base only after both reviews and all
-pre-PR tests pass. Include the problem, resulting behavior, risks, both review
-outcomes and validation evidence. Reference a verified issue when supplied.
+required pre-PR tests pass. Include the problem, resulting behavior, risks,
+both review outcomes and validation evidence. Cite any verified issue supplied.
 Use a closing reference only when this change actually completes it. Verify the
 saved PR identity, head, base and body. Prefer a structured body or `--body-file`
 for multiline content.
 
 Invoke `pr-review-loop` with the PR, brief, plan, repository findings, approval,
-both review results, validation assignments and local evidence tied to the
-published SHA. Apply the same review and test steps before every fix push.
-Recheck CI and configured reviewers on each new head, including reviewer
-requirements in repositories without CI.
+both review results, checks required by handoff and local evidence tied to
+the published SHA. Keep advisory results and later release checks outside
+the loop's mandatory assignments.
+
+For this handoff, the rules in **Compare open choices** take precedence over
+the loop's standalone threshold for asking the user. Ask before acting on
+any unresolved choice, even when the remedy leaves the contract unchanged.
+Apply the same review and test steps before every fix push.
+On each new head, run agreed PR-stage QA against that revision and recheck
+CI and configured reviewers, including in repositories without CI.
 
 If repository policy uses review-first validation, let that skill establish
 `reviews_clean`, then issue the repository's verified validation request only
@@ -173,8 +225,9 @@ resources. If cleanup changes tracked content, repeat both reviews, local
 checks, publication and the PR loop.
 
 Recheck the live PR immediately before handoff. Require `conformant`,
-`verified`, passing assigned checks and full `automation_clean` for the
-same remotely reachable head. Report the PR URL and SHA, delivered outcomes,
+`verified`, passing assigned checks including required QA due by handoff,
+and full `automation_clean` for the same remotely reachable head. Report the
+PR URL and SHA, delivered outcomes, QA evidence and outstanding release checks,
 both review results, checks, feedback dispositions and cleanup status.
 Use `automation clean; awaiting human review` when appropriate. Report blocked
 work with completed steps, exact evidence and the next action. A timeout,
