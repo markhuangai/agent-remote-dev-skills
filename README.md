@@ -135,10 +135,15 @@ Copy the entire generated file into Dot. The skill defaults to `dot-handoff.md`,
 preserves the source plan and stops after export. Dot chooses the workspace
 setup and must isolate each worker in a dedicated directory.
 
-The file instructs Dot to delegate to GPT-6.3 Astra or GPT-6.2 Astra with
-max or high reasoning. Dot must stop and ask if it cannot verify that the
-work will avoid your Codex and ChatGPT subscriptions. The file itself
-cannot enforce billing.
+The handoff limits delegation to native Dot subagents running GPT-6.3 Astra
+or GPT-6.2 Astra with max or high reasoning. It rules out ChatGPT Work,
+Codex tasks and paid fallbacks. Normal Dot usage may count toward your
+quota. Missing billing details do not block authorized work. GitHub CI and
+repository reviews follow the plan's own permissions.
+
+Dot has no local Docker. The skill maps Docker-dependent tests to existing
+GitHub Actions jobs with equivalent coverage and requires passing results
+for the tested commit. It keeps other local checks and flags coverage gaps.
 
 ### Deliver an agreed plan
 

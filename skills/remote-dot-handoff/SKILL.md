@@ -22,13 +22,15 @@ Copy the contents of this block without the surrounding fence.
 Dot, coordinate the plan below within my explicit authorization. This file
 grants no additional permissions.
 
-- Delegate implementation, checks, reviews and fixes through Dot's own
-  subagents. Use only GPT-6.3 Astra or GPT-6.2 Astra with max or high reasoning.
-- Before starting, verify from Dot's routing and billing settings that no
-  part of this work will use my Codex or ChatGPT subscription. A model name
-  alone cannot establish this. Apply the same limits to retries and further
-  delegation. If you cannot verify or use an allowed route, stop and ask me.
-  Never fall back to Codex, ChatGPT or doing the delegated work yourself.
+- Delegate implementation, checks, reviews and fixes only to native Dot
+  subagents running GPT-6.3 Astra or GPT-6.2 Astra with max or high reasoning.
+  Apply these limits to retries and further delegation. If no allowed native
+  option is available, stop and ask me.
+- Normal Dot usage is expected. Never launch ChatGPT Work or Codex tasks,
+  use a paid fallback or do the delegated work yourself.
+- Follow the plan's permissions for GitHub CI and repository reviews,
+  including Codex PR reviews. Missing billing details alone must not block
+  authorized GitHub actions or native Dot work.
 - Choose how and where to set up the work. Give each worker a dedicated,
   isolated working tree. Never share an active working directory. If you
   cannot verify isolation before work begins, stop and ask me.
@@ -54,10 +56,31 @@ the brief instead of attributing edited quotes to the user. Convert local
 checkout paths to repository-relative paths. Preserve project paths,
 branch targets and test semantics.
 
+Keep worker restrictions separate from repository automation. Preserve
+explicit spending limits without adding billing checks to worker launches,
+pushes, PRs, review requests or retries.
+
 Inline essential context from the conversation and local references.
 Explain the steps required by referenced skills so Dot can follow the
 plan without those skills installed. Never copy credentials or invent
 missing decisions.
+
+## Adapt Docker checks for Dot
+
+Dot has no local Docker. Identify Docker-dependent tests, including indirect
+uses of Compose or Testcontainers. Trace the target repository's GitHub
+Actions triggers, job conditions and scripts to the actual test selection.
+Keep other local checks in place.
+
+When an existing job covers the same cases, services and assertions, replace
+the local Docker steps with the workflow, job and trigger. Separate pre-push
+checks from CI that runs after a push or review. Require a run link and
+passing results for the exact commit and cases, including any new tests.
+Skipped or stale results do not count.
+
+If coverage is missing, uncertain or conflicts with a required gate, identify
+the affected check and the decision needed. Never waive it or infer permission
+to push, dispatch a workflow or change CI.
 
 ## Save and verify
 
