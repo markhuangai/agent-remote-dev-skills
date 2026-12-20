@@ -135,6 +135,11 @@ Copy the entire generated file into Dot. The skill defaults to `dot-handoff.md`,
 preserves the source plan and stops after export. Dot chooses the workspace
 setup and must isolate each worker in a dedicated directory.
 
+To limit work lost to machine resets, the handoff asks Dot to commit small
+changes and push them promptly to the agreed remote work branch. Dot must
+respect permissions, checks and reviews, verify each push and report any
+progress that remains local.
+
 The handoff limits delegation to native Dot subagents running GPT-6.3 Astra
 or GPT-6.2 Astra with max or high reasoning. It rules out ChatGPT Work,
 Codex tasks and paid fallbacks. Normal Dot usage may count toward your

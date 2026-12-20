@@ -34,6 +34,13 @@ grants no additional permissions.
 - Choose how and where to set up the work. Give each worker a dedicated,
   isolated working tree. Never share an active working directory. If you
   cannot verify isolation before work begins, stop and ask me.
+- The machine may reset without warning. Break long tasks into small,
+  coherent changes. When authorized, commit each change and push it promptly
+  to the agreed remote work branch. Save pending progress the same way
+  before long waits or handoffs. Honor all required checks and reviews.
+- Verify that each commit reached the remote branch. If blocked, report
+  the last confirmed remote commit, what remains local and why. Never
+  force-push.
 ```
 
 ## Include the complete plan
