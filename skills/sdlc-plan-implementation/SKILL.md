@@ -12,11 +12,11 @@ read-only modes throughout.
 
 ## Resolve the execution contract
 
-Read the exact plan from the planner handoff, user-selected file, inline text
-or identified conversation revision. Preserve it separately from the original
-request or ticket, clarifications and explicit scope decisions. Recover these
-from the source when needed. If the user defines a supplied plan as the
-entire request, record that limit. Never reconstruct a lost brief from a plan.
+Read the exact plan from the planner handoff, user-selected file or issue,
+inline text or identified conversation revision. Preserve it separately from
+the original request or ticket, clarifications and explicit scope decisions.
+Recover these from the source when needed. If the user defines a supplied plan
+as the entire request, record that limit. Never reconstruct a lost brief from a plan.
 
 Accept one direct human approval of delivery for that final revision or a
 direct request to deliver a supplied plan through its PR. Carry its scope and
@@ -30,6 +30,29 @@ published history, changing repository settings or credentials, reassigning
 issues, or creating follow-up issues. Additional destructive operations require
 explicit direct user permission.
 
+## Compare open choices
+
+When drafting or revising a plan or suggesting a solution during delivery,
+inspect the affected code, callers and tests first. Reuse an existing comparison
+when its evidence still applies. For each open design decision, generate 3–4
+distinct approaches. Show a compact ranked table, recommendation first, with
+one row per approach and a column for each criterion.
+
+- Correctness against the request, failure cases and the tests that would catch them.
+- Maintainability, complexity, reuse of existing code and value to other callers.
+- Fit with the repository's structure, ownership boundaries and conventions.
+- Scalability at expected workloads, implementation cost, risk and impact.
+
+Cite concrete paths and constraints. Reject choices that fail requirements.
+If none qualify, report the conflict. Challenge the leading choice with a
+failure case and say why it beats the strongest alternative. Ask for
+a decision when alternatives materially change scope, risk or design. Keep
+rejected options outside the implementation scope.
+
+Preserve settled choices. Executing an approved step or making a routine fix
+does not require a new proposal. Without an authorized plan, keep any requested
+draft or suggestion read-only and obtain delivery approval before editing.
+
 ## Validate before editing
 
 Recheck the planner's findings read-only. For a supplied plan, discover
@@ -38,11 +61,15 @@ missing facts directly. Do not require a particular template or planning mode.
 - **Scope.** Match the brief and plan to current instructions, affected code,
   callers, dependencies and acceptance criteria. Resolve material gaps before
   editing. Never silently drop an outcome or expand the approved scope.
+  For a ticket, verify its current text and prerequisites, including GitHub
+  blockers where applicable. Confirm prerequisite changes reached the target
+  base. A closed issue alone cannot prove that a change landed.
 - **Workspace.** Verify repository, remote, authorization to publish, branch,
   HEAD, worktrees and unrelated changes. Honor the agreed work branch and PR
   base. Otherwise use the declared base or remotely verified default branch.
 - **Capabilities.** Locate `plan-audit`, `sdlc-verify` and `pr-review-loop`
-  through host discovery. Check independent sessions, Git, authenticated
+  through host discovery, including explicit-only skills. Confirm the user's
+  selected auditor is available. Check independent sessions, Git, authenticated
   GitHub CLI, Python 3.12+, required test tools, access and permissions.
 - **Validation.** Confirm exact commands, directories, jobs, reviewers and
   required evidence against applicable instructions, test scripts, workflow
@@ -84,17 +111,22 @@ defect corrections do not require another approval cycle.
 
 ## Review and test every revision
 
-Use two different fresh read-only subagents without inherited conversation.
-Let the active CLI choose models unless the user explicitly configured an
-equivalent route. Give both the same checkout, base SHA, branch, HEAD, full
-change, pre-existing baseline, restrictions and validation assignments.
-Never pass one reviewer's findings to the other.
+Use two independent read-only reviewers without inherited delivery history.
+By default, start fresh sessions each round and let the active CLI choose
+models. If the user selected a custom `plan-audit`, follow that skill's launcher,
+model and re-audit instructions. Only the auditor may resume its own session
+when required for the same plan and base. Always start `sdlc-verify` fresh.
 
-1. Invoke `plan-audit` with the plan verbatim. Require `conformant` with
-   evidence for every implementation criterion and planned test.
+Use the same checkout, base SHA, branch, HEAD, full change, pre-existing
+baseline and restrictions for both. Supply inputs through each skill's
+documented interface. Never pass one reviewer's findings to the other.
+Require a complete review even when the auditor resumes a session.
+
+1. Invoke `plan-audit` with the plan verbatim and its planned tests. Require
+   `conformant` with evidence for every implementation criterion and planned test.
 2. Invoke `sdlc-verify` with the original brief, approved scope decisions and
-   repository findings. Require `verified` with evidence for each requested
-   outcome and the quality of the affected code.
+   repository findings, including validation assignments. Require `verified`
+   with evidence for each requested outcome and the quality of the affected code.
 3. Run the assigned local checks and record commands, results and tested source.
 
 Investigate failures and fix confirmed in-scope gaps. Any source or test

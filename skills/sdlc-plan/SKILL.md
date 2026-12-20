@@ -1,14 +1,14 @@
 ---
 name: sdlc-plan
-description: Turn an idea, draft or ticket into a repository-specific delivery plan. Discover affected components, checks and review requirements, then obtain specialist consensus and independent critique. Use only when the user explicitly asks for sdlc-plan.
+description: Compare approaches for an idea, draft or ticket and recommend a reviewed delivery plan for the target repository. Offer Markdown files or GitHub issues. Use only when the user explicitly asks for sdlc-plan.
 license: Apache-2.0
 disable-model-invocation: true
 ---
 
 # SDLC Plan
 
-Start only on explicit request. Produce one reviewed plan covering the
-requested change through a PR ready for human review. Keep discovery read-only.
+Start only on explicit request. Keep discovery read-only. Plan for one PR
+ready for human review, splitting the work only when it needs multiple PRs.
 
 ## Preserve the request
 
@@ -72,25 +72,56 @@ conversation history. Run in parallel or waves as capacity permits. Verify
 launches and record session handles when exposed. A failed launch leaves the
 assignment open.
 
+## Compare approaches before recommending one
+
+For each new plan, material revision or design suggestion, develop 3–4 distinct
+approaches using the repository evidence and specialist findings. Vary the
+design, ownership or data flow while respecting settled decisions. If a required
+review is unavailable, label any preliminary comparison **Provisional**.
+
+Show a compact ranked table, recommendation first. Use one row per approach
+and a column for each criterion. Ground each judgment in repository evidence.
+
+- **Correctness.** Which requirements, invariants and failure cases does it
+  cover? What test would expose a mistake?
+- **Maintainability and reuse.** What must change together? Which modules or
+  APIs can it reuse? Which actual callers benefit from sharing the solution?
+- **Structural fit.** Does it follow existing ownership, interfaces, dependency
+  direction and testing patterns? Cite the relevant paths.
+- **Scalability.** Identify the limiting resource or coupling as realistic
+  workloads or consumers grow. Distinguish evidence from assumptions.
+
+Include complexity, cost, risk and impact. Explain which constraints rule
+out any candidates. If none meet the requirements, report the conflict.
+Challenge the leading option with a concrete failure case and explain why it
+beats the strongest alternative. Ask the user to choose when the remaining
+trade-offs materially affect scope, risk or design.
+
 ## Draft and grill
 
-Combine the findings into one revision with the goal, scope, ordered changes,
+Turn the chosen approach into one revision with the goal, scope, ordered changes,
 dependencies, acceptance checks, risks and mitigations. Show the delivery sequence
 and stop conditions explicitly. Include implementation, separate `plan-audit`
 and `sdlc-verify` reviews, local tests, PR creation, expected CI and reviewers,
 fixes and rechecks, then handoff for human review without merging.
 
+For multiple PRs, give each ticket a stable ID, an independently testable
+outcome, scope, target base, prerequisites, acceptance checks and delivery
+steps. Verify that dependencies are acyclic and that each intermediate merge
+works without unmerged siblings. Review the whole set together.
+
 After drafting, launch at least one fresh critic who did not help write it.
-Provide only the original brief, full draft and repository access under the
-same isolation rules. Ask what the plan missed, what could fail and whether
-the proposed checks would detect it. Resolve objections with evidence.
+Provide the original brief, comparison, full draft and repository access under
+the same isolation rules. Keep rejected options outside the work to implement.
+Ask the critic to challenge the ranking, identify missed requirements and
+check whether tests catch likely failures. Resolve objections with evidence.
 
 Group independent questions and wait for answers before asking dependent ones.
 Revise with affected specialists and bring in missing expertise as needed.
 
 This interview method adapts Matt Pocock's workflow. [grill-me](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [grilling](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md) · [Upstream MIT notice](THIRD_PARTY_NOTICES.md)
 
-## Agree on one revision and hand it off
+## Agree on one revision
 
 Send the same complete revision and label to every participating specialist
 and critic. Record each session's explicit agreement or evidenced objection.
@@ -102,8 +133,30 @@ decisions settled. If a required review is unavailable or an objection
 cannot be resolved, return **Provisional** with the blocker and next action.
 Never start delivery from a provisional plan.
 
-Present the plan and sign-offs in chat. Save or post only to an explicitly
-requested, permitted destination. For planning alone, stop here.
+## Offer a destination
+
+Present the final plan and sign-offs in chat. Honor an existing output choice.
+Otherwise offer **local Markdown files**, **GitHub issues** or **chat only**.
+Keep the plan in chat until the user chooses. Never publish a provisional plan.
+
+- **Markdown files.** Propose a new file for one plan or a new directory
+  with an index and one file per ticket. Include prerequisite IDs. Respect a
+  requested location and never overwrite existing work.
+- **GitHub issues.** Verify the target repository, access and any required
+  dependency support. Propose one self-contained issue per ticket. For linked
+  work, preview native blocked-by relationships and create prerequisites first.
+  Check that the proposed text is safe to share with the repository's audience.
+
+Show the exact paths or repository, titles, contents and dependencies before
+writing. Obtain direct approval for the proposed publication. Reuse approval
+that already covers it. Write only the selected format, read back the results
+and report verified paths or issue URLs and dependencies. On partial or
+uncertain success, reconcile existing results before retrying to avoid duplicates.
+
+## Hand off only authorized work
+
+For planning alone, stop here. Publication grants no delivery authority.
+For multiple tickets, identify the one authorized for this PR and its dependencies.
 
 For delivery, request one direct human approval of the exact revision and
 scope, including branching, edits, commits, normal pushes, PR creation,

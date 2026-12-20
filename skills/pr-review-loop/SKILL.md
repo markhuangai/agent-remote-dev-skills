@@ -139,8 +139,10 @@ retrying any uncertain operation; repeated failure is a blocker.
 2. For plan delivery, repeat both reviews on the complete change before each
    fix push. Require `conformant` from `plan-audit` against the exact plan and
    `verified` from `sdlc-verify` against the original brief and quality rules.
-   Use distinct fresh reviewers without inherited history. Any further change
-   invalidates both results. Stop for a disputed finding or material scope change.
+   Follow the delivery workflow's review instructions, including any user-selected
+   `plan-audit` re-audit policy. Keep the reviewers independent and start
+   `sdlc-verify` fresh. Any further change invalidates both results. Stop for
+   a disputed finding or material scope change.
 3. Run assigned local checks and require passing results. Commit only intended
    paths. Confirm the committed content matches the reviewed and tested change,
    push normally and verify the remote head.

@@ -81,12 +81,13 @@ npx --yes skills@1.8.1 add markhuangai/agent-remote-dev-skills --agent codex --c
   --skill sdlc-plan-implementation plan-audit sdlc-verify pr-review-loop
 ```
 
-For standard delivery, the active CLI chooses the models. Each round starts
-distinct read-only sessions on the same source, without inherited history
-or the other reviewer's conclusions. No extra subscription, API key or
-review workflow is required.
-Host usage limits still apply. An explicitly configured alternative must
-preserve the same isolation and evidence. Missing reviewers block delivery.
+For standard delivery, the active CLI chooses the models and starts two fresh
+read-only sessions per round. No extra subscription, API key or review workflow
+is required. Host usage limits still apply. A user-selected `plan-audit` can
+specify its own launcher and require the auditor to resume its own session for
+the same plan and base. Both reviewers inspect the full current change
+independently, and `sdlc-verify` always starts fresh. Missing reviewers block
+delivery.
 
 ## Use
 
@@ -108,9 +109,17 @@ policy. Each requested outcome gets a check, location, stage and expected
 evidence. For example, a desktop packaging change may require a platform build
 in CI while an API change in the same repository needs local integration tests.
 
-Specialists draft the plan and a fresh critic checks it against the request.
-Every participant must agree to the same revision. Edits reopen review.
-Unresolved objections or missing reviews leave a provisional plan.
+The planner ranks 3–4 approaches using the same criteria for each. It compares
+correctness, maintainability, reuse, fit with the codebase and scalability, then
+explains the recommended trade-off. A fresh critic challenges the ranking and
+the plan. Every participant must agree to the same revision. Edits reopen
+review. Unresolved objections or missing reviews leave a provisional plan.
+
+Keep the final plan in chat, save it as local Markdown files or publish GitHub
+issues. The planner offers the choice if you haven't specified it. For work
+spanning multiple PRs, it previews the tickets and their dependencies together.
+You approve the destination and contents before it writes files or opens issues.
+Publishing tickets does not start implementation.
 
 For planning alone, stop at the plan. For delivery, approve the exact final
 revision and the stated actions in one message. For example, “I approve
@@ -175,6 +184,10 @@ You can also provide the request and plan inline or identify them in the
 conversation. A ticket is optional. If a supplied plan is the entire request,
 say so. When a separate brief exists, the verifier needs its original text
 and scope decisions to catch omissions in the plan.
+
+When delivery uncovers an open design question, the implementer compares
+3–4 approaches using the same criteria as the planner. It preserves settled
+decisions and reuses comparisons that still apply.
 
 For standalone reviews, use the relevant skill directly.
 

@@ -1,6 +1,6 @@
 interface:
   display_name: "SDLC Plan"
-  short_description: "Plan delivery around the target repository"
-  default_prompt: "Use $sdlc-plan to inspect this repository, plan the change through human review, and get independent critique before presenting it for approval."
+  short_description: "Compare approaches and plan delivery for this repo"
+  default_prompt: "Use $sdlc-plan to compare 3–4 approaches, recommend a reviewed plan and offer Markdown files or GitHub issues."
 policy:
   allow_implicit_invocation: false
