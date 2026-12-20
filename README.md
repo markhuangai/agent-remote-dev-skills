@@ -65,7 +65,7 @@ capability.
 | Skill | Purpose | Dependencies |
 | --- | --- | --- |
 | [sdlc-setup](skills/sdlc-setup/SKILL.md) | Check an agent and install selected stages for one or many repositories. | Agent Skills CLI for installation. |
-| [sdlc-plan](skills/sdlc-plan/SKILL.md) | Discover the target's requirements and agree on a delivery plan. | Specialists and a fresh independent critic. |
+| [sdlc-plan](skills/sdlc-plan/SKILL.md) | Agree on scope, experiments, tests and delivery for an idea or ticket. | Specialists and a fresh independent critic. |
 | [remote-dot-handoff](skills/remote-dot-handoff/SKILL.md) | Export a finished plan as one Markdown file to paste into Dot. | A ready plan and a writable destination. |
 | [sdlc-plan-implementation](skills/sdlc-plan-implementation/SKILL.md) | Deliver an authorized plan through a tested PR. | All three modules below and the repository's test tools. |
 | [plan-audit](skills/plan-audit/SKILL.md) | Check implementation and planned tests against the exact plan. | Git and a fresh read-only subagent. |
@@ -97,6 +97,7 @@ Invoke `sdlc-plan` explicitly in the target project. Either a plain request or a
 linked issue can start the workflow. For example, in Codex:
 
 ```text
+$sdlc-plan I want to let store managers import products. Help me decide what to prove first and how to test it.
 $sdlc-plan Plan a dry-run mode for the import command. Stop after planning.
 $sdlc-plan Plan https://github.com/OWNER/REPO/issues/123 through a PR targeting release/2.x. Wait for my delivery approval.
 ```
@@ -109,11 +110,27 @@ policy. Each requested outcome gets a check, location, stage and expected
 evidence. For example, a desktop packaging change may require a platform build
 in CI while an API change in the same repository needs local integration tests.
 
-The planner ranks 3–4 approaches using the same criteria for each. It compares
-correctness, maintainability, reuse, fit with the codebase and scalability, then
-explains the recommended trade-off. A fresh critic challenges the ranking and
-the plan. Every participant must agree to the same revision. Edits reopen
-review. Unresolved objections or missing reviews leave a provisional plan.
+For a proof of concept, decide what to learn and what result would justify
+continuing. In an existing project, the planner follows your architecture and
+test procedures and flags coverage gaps for your decision. In a new project,
+agree on shared standards for diagnostics, testing, evaluation and release
+readiness before drafting feature tickets.
+
+The planner checks previous attempts and working examples. It asks directly
+for missing facts or permission. Each open choice gets a ranked table of
+3–4 options when viable, including benefits, drawbacks and cost. It groups
+related questions and waits for your answers before drafting affected work.
+
+Each ticket covers one topic, from implementation through verification.
+An import ticket might include a fresh agent using a sandbox storefront
+without a walkthrough. A separate check confirms the products and prices
+persisted. During authorized delivery, reproducible defects go back to the
+implementer with the run ID and diagnostic evidence. The corrected build
+must pass a clean rerun. Planning alone does not launch the app or file issues.
+
+A fresh critic challenges the ranking, coverage and scope. Any new decision
+comes back to you. Every participant must agree to the same revision. Edits
+reopen review. Open decisions or missing reviews leave a provisional plan.
 
 Keep the final plan in chat, save it as local Markdown files or publish GitHub
 issues. The planner offers the choice if you haven't specified it. For work
@@ -185,9 +202,17 @@ conversation. A ticket is optional. If a supplied plan is the entire request,
 say so. When a separate brief exists, the verifier needs its original text
 and scope decisions to catch omissions in the plan.
 
-When delivery uncovers an open design question, the implementer compares
-3–4 approaches using the same criteria as the planner. It preserves settled
-decisions and reuses comparisons that still apply.
+Delivery uses the same decision rules as planning. A routine fix can proceed
+when the evidence settles it within scope. If a preference is unclear, even
+on a minor point raised in review, the implementer checks prior decisions
+and brings the remaining choice back to you.
+
+Delivery runs the agreed QA at the chosen stage. When the plan calls for a
+fresh agent, it operates the real interface in an isolated environment.
+The coordinator verifies the resulting state and links failures to the build
+and diagnostic evidence. A blocked required run prevents handoff. Report
+advisory observations separately. Later release checks stay with their named
+owner.
 
 For standalone reviews, use the relevant skill directly.
 
@@ -206,19 +231,20 @@ flowchart TD
     C -->|Plan gap| B
     C -->|Conformant| D[Verify requested outcomes and quality]
     D -->|In-scope defect| B
-    D -->|Verified| E[Run local tests]
+    D -->|Verified| E[Run local tests and agreed pre-PR QA]
     E -->|Fix required| B
     E -->|Pass| F[Publish or update PR]
-    F --> G[Verify CI and address feedback]
+    F --> G[Verify CI, PR-stage QA and feedback]
     G -->|Required fix| B
     G -->|Latest commit passes| H[Stop for human review]
 ```
 
 Preflight validates the plan against actual code, applicable instructions,
 workspace state, dependencies, permissions, and the repository's validation
-policy. It resolves routine details automatically. Ambiguous scope, a material
-contradiction, unsafe overlapping changes, a missing module, unavailable reviewer,
-or unusable required check route blocks editing with a specific next action.
+policy. It resolves routine details from verified evidence. Ambiguous scope,
+a material contradiction, unsafe overlapping changes, a missing module,
+an unavailable reviewer or an unusable required check blocks affected work
+with a specific next action.
 
 Honor the agreed work branch and PR base. Otherwise determine the base from
 repository policy or the verified default branch. Read applicable instructions

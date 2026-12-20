@@ -1,6 +1,6 @@
 interface:
   display_name: "SDLC Plan"
-  short_description: "Compare approaches and plan delivery for this repo"
-  default_prompt: "Use $sdlc-plan to compare 3–4 approaches, recommend a reviewed plan and offer Markdown files or GitHub issues."
+  short_description: "Compare options and plan features, tests and delivery"
+  default_prompt: "Use $sdlc-plan to compare approaches, confirm my choices and draft a reviewed plan with tests and release criteria."
 policy:
   allow_implicit_invocation: false
