@@ -66,6 +66,7 @@ capability.
 | --- | --- | --- |
 | [sdlc-setup](skills/sdlc-setup/SKILL.md) | Check an agent and install selected stages for one or many repositories. | Agent Skills CLI for installation. |
 | [sdlc-plan](skills/sdlc-plan/SKILL.md) | Discover the target's requirements and agree on a delivery plan. | Specialists and a fresh independent critic. |
+| [remote-dot-handoff](skills/remote-dot-handoff/SKILL.md) | Export a finished plan as one Markdown file to paste into Dot. | A ready plan and a writable destination. |
 | [sdlc-plan-implementation](skills/sdlc-plan-implementation/SKILL.md) | Deliver an authorized plan through a tested PR. | All three modules below and the repository's test tools. |
 | [plan-audit](skills/plan-audit/SKILL.md) | Check implementation and planned tests against the exact plan. | Git and a fresh read-only subagent. |
 | [sdlc-verify](skills/sdlc-verify/SKILL.md) | Check original user outcomes, regressions and code quality against repository evidence. | Git and a separate fresh read-only subagent. |
@@ -80,9 +81,10 @@ npx --yes skills@1.8.1 add markhuangai/agent-remote-dev-skills --agent codex --c
   --skill sdlc-plan-implementation plan-audit sdlc-verify pr-review-loop
 ```
 
-The active CLI chooses the models. Each round starts distinct read-only
-sessions on the same source, without inherited history or the other reviewer's
-conclusions. No extra subscription, API key or review workflow is required.
+For standard delivery, the active CLI chooses the models. Each round starts
+distinct read-only sessions on the same source, without inherited history
+or the other reviewer's conclusions. No extra subscription, API key or
+review workflow is required.
 Host usage limits still apply. An explicitly configured alternative must
 preserve the same isolation and evidence. Missing reviewers block delivery.
 
@@ -119,6 +121,24 @@ to `sdlc-plan-implementation`. Design approval alone does not authorize delivery
 Claude Code and OpenCode v2 use the host-specific `disable-model-invocation`
 field. The `skill-creator` quick validator rejects that field. This repository
 validates the CLI package with its own validator and installation smoke test.
+
+### Hand off a finished plan to Dot
+
+Use `remote-dot-handoff` after planning or with a plan from a file.
+
+```text
+$remote-dot-handoff Export the final plan from this conversation for Dot.
+$remote-dot-handoff Prepare docs/approved-plan.md for Dot and save it as import-handoff.md.
+```
+
+Copy the entire generated file into Dot. The skill defaults to `dot-handoff.md`,
+preserves the source plan and stops after export. Dot chooses the workspace
+setup and must isolate each worker in a dedicated directory.
+
+The file instructs Dot to delegate to GPT-6.3 Astra or GPT-6.2 Astra with
+max or high reasoning. Dot must stop and ask if it cannot verify that the
+work will avoid your Codex and ChatGPT subscriptions. The file itself
+cannot enforce billing.
 
 ### Deliver an agreed plan
 
@@ -235,8 +255,8 @@ python3 -m venv .venv
 
 The smoke check pins `skills@1.8.1` and installs into temporary project
 directories for Codex, Claude Code, and OpenCode. It verifies packaged resources
-for the full catalog, setup, planning, both independent reviewers, PR review
-and the delivery set. The `validate-skills` CI job runs the same checks.
+for the full catalog, setup, planning, Dot handoff, both independent reviewers,
+PR review and the delivery set. The `validate-skills` CI job runs the same checks.
 Review instruction changes against
 realistic planning, delivery, dependency, and stale-review scenarios before
 submitting a PR.
