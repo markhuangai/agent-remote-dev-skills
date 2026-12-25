@@ -1,4 +1,4 @@
 interface:
   display_name: "Remote Dot Handoff"
-  short_description: "Export a finished plan for pasting into Dot"
-  default_prompt: "Use $remote-dot-handoff to save the finished plan as one self-contained Markdown file I can paste into Dot."
+  short_description: "Export a source plan or reviewed patches for Dot"
+  default_prompt: "Use $remote-dot-handoff to save my plan and its approval limits as one self-contained Markdown file I can paste into Dot."

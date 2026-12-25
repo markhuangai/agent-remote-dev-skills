@@ -66,7 +66,7 @@ capability.
 | --- | --- | --- |
 | [sdlc-setup](skills/sdlc-setup/SKILL.md) | Check an agent and install selected stages for one or many repositories. | Agent Skills CLI for installation. |
 | [sdlc-plan](skills/sdlc-plan/SKILL.md) | Agree on scope, experiments, tests and delivery for an idea or ticket. | Specialists and a fresh independent critic. |
-| [remote-dot-handoff](skills/remote-dot-handoff/SKILL.md) | Export a finished plan as one Markdown file to paste into Dot. | A ready plan and a writable destination. |
+| [remote-dot-handoff](skills/remote-dot-handoff/SKILL.md) | Export a source plan or reviewed patches as one Markdown file for Dot. | An identified plan and a writable destination. |
 | [sdlc-plan-implementation](skills/sdlc-plan-implementation/SKILL.md) | Deliver an authorized plan through a tested PR. | All three modules below and the repository's test tools. |
 | [plan-audit](skills/plan-audit/SKILL.md) | Check implementation and planned tests against the exact plan. | Git and a fresh read-only subagent. |
 | [sdlc-verify](skills/sdlc-verify/SKILL.md) | Check original user outcomes, regressions and code quality against repository evidence. | Git and a separate fresh read-only subagent. |
@@ -148,33 +148,44 @@ Claude Code and OpenCode v2 use the host-specific `disable-model-invocation`
 field. The `skill-creator` quick validator rejects that field. This repository
 validates the CLI package with its own validator and installation smoke test.
 
-### Hand off a finished plan to Dot
+### Hand off a plan to Dot
 
-Use `remote-dot-handoff` after planning or with a plan from a file.
+Identify a plan in the conversation or in a file.
 
 ```text
-$remote-dot-handoff Export the final plan from this conversation for Dot.
+$remote-dot-handoff Export our source plan for Dot to finish planning. Delivery is not approved.
 $remote-dot-handoff Prepare docs/approved-plan.md for Dot and save it as import-handoff.md.
 ```
 
-Copy the entire generated file into Dot. The skill defaults to `dot-handoff.md`,
-preserves the source plan and stops after export. Dot chooses the workspace
-setup and must isolate each worker in a dedicated directory.
+Copy the entire generated file into Dot. The exporter defaults to
+`dot-handoff.md`, preserves the source revision and approval limits, and
+stops without contacting Dot. Exporting a plan grants no delivery authority.
 
-To limit work lost to machine resets, the handoff asks Dot to commit small
-changes and push them promptly to the agreed remote work branch. Dot must
-respect permissions, checks and reviews, verify each push and report any
-progress that remains local.
+New handoffs default to **v2** because native Dot subagents currently have
+read-only workspaces. A plan without complete patches is marked **not
+patch-ready**. Read-only planners and independent critics prepare and review
+complete diffs against a pinned base. After approval, only root Dot applies
+the reviewed patches and runs tests in a fresh isolated worktree.
+
+**v1** keeps implementation, testing and fixes with native workers. For new
+work, select it explicitly after verifying worker write access. Existing
+approvals keep their original owner. If that owner cannot proceed, Dot stops.
+
+In both modes, two fresh independent reviewers must see the exact unpushed
+change. After required checks and reviews, Dot can promptly push small
+authorized commits to the work branch and verify each checkpoint to limit
+loss from machine resets. The full PR review and CI gates still apply.
 
 The handoff limits delegation to native Dot subagents running GPT-6.3 Astra
-or GPT-6.2 Astra with max or high reasoning. It rules out ChatGPT Work,
+first, then GPT-6.2 Astra, with max or high reasoning. It rules out ChatGPT Work,
 Codex tasks and paid fallbacks. Normal Dot usage may count toward your
 quota. Missing billing details do not block authorized work. GitHub CI and
 repository reviews follow the plan's own permissions.
 
-Dot has no local Docker. The skill maps Docker-dependent tests to existing
-GitHub Actions jobs with equivalent coverage and requires passing results
-for the tested commit. It keeps other local checks and flags coverage gaps.
+Dot checks local capabilities such as Docker, browsers and Unix sockets.
+Only approved jobs with equivalent coverage can cover unavailable checks.
+Required pre-push checks stay in place unless a change is approved. After
+publication, Dot verifies the required GitHub results for the exact PR head.
 
 ### Deliver an agreed plan
 
