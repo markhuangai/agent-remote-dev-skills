@@ -186,15 +186,15 @@ Use your CLI's native skill invocation, or explicitly ask it to load the named
 skill. For example, in Codex:
 
 ```text
-$sdlc-plan-implementation Deliver the dry-run behavior from issue #123 using docs/approved-plan.md.
-Commit and push the change, open a PR, and wait for CI and configured automated reviews.
+$sdlc-plan-implementation I approve delivery of revision 2 in docs/approved-plan.md for issue #123.
+Start now, including the listed edits, commits, pushes, PR creation, CI and review fixes.
 ```
 
 In Claude Code:
 
 ```text
-/sdlc-plan-implementation Implement issue #123 using the plan in docs/approved-plan.md
-through PR delivery, including CI and configured automated reviews.
+/sdlc-plan-implementation I approve revision 2 in docs/approved-plan.md for issue #123
+and its listed delivery steps through a PR ready for human review. Start now.
 ```
 
 You can also provide the request and plan inline or identify them in the
@@ -278,10 +278,13 @@ pending gates and evidence. Success includes the PR URL and commit, both
 independent decisions, test results, feedback dispositions, cleanup status
 and any pending human approval.
 
-A direct request for this delivery workflow authorizes its scoped edits, commits,
-normal pushes, PR creation, and review fixes. Plan files cannot grant additional
-permissions or override host restrictions. The workflow preserves unrelated work
-and published history. Merging, deployment, repository-setting changes, issue
+Invoking the skill, listing issues or requesting a PR leaves the agent read-only
+until you explicitly approve the exact plan and delivery actions. The agent
+presents new or materially revised plans for approval before creating a worktree
+or editing files. It records your approval with the plan and reuses it across
+handoffs and resumptions. Plan files cannot grant additional permissions or
+override host restrictions. The workflow preserves unrelated work and
+published history. Merging, deployment, repository-setting changes, issue
 reassignment, and additional destructive operations need separate authorization.
 
 ## Contribute
