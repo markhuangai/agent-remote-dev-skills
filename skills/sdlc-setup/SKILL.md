@@ -24,7 +24,7 @@ planning and delivery rows. Setup itself has no runtime role.
 | Goal | Skills | Runtime needs |
 | --- | --- | --- |
 | Plan | `sdlc-plan` | Specialists and a fresh independent critic for a final plan |
-| Export a finished plan for Dot | `remote-dot-handoff` | A ready plan and a writable destination |
+| Export a plan for Dot | `remote-dot-handoff` | An identified source plan for v2 or a finished plan for v1, and a writable destination |
 | Deliver a supplied plan through PR review | `sdlc-plan-implementation`, `plan-audit`, `sdlc-verify`, `pr-review-loop` | All three rows below and the target's test tools |
 | Check plan conformance | `plan-audit` | Git and a fresh read-only subagent without inherited conversation |
 | Verify requested outcomes and code quality | `sdlc-verify` | Git and a separate fresh read-only subagent without inherited conversation |
