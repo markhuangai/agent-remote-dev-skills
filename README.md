@@ -176,11 +176,15 @@ change. After required checks and reviews, Dot can promptly push small
 authorized commits to the work branch and verify each checkpoint to limit
 loss from machine resets. The full PR review and CI gates still apply.
 
-The handoff limits delegation to native Dot subagents running GPT-6.3 Astra
-first, then GPT-6.2 Astra, with max or high reasoning. It rules out ChatGPT Work,
-Codex tasks and paid fallbacks. Normal Dot usage may count toward your
-quota. Missing billing details do not block authorized work. GitHub CI and
-repository reviews follow the plan's own permissions.
+The handoff uses only native Dot agents. It considers GPT-6.3 Astra before
+GPT-6.2 Astra. For each model, it selects the first available reasoning level
+your approval and spending limits allow, starting with Ultra, then Max, then
+High. If no option qualifies, Dot stops and asks.
+
+The handoff rules out ChatGPT Work, standalone Codex tasks and paid fallbacks.
+Normal Dot usage may count toward your quota. Missing billing details do not
+block authorized work. GitHub CI and repository reviews follow the plan's own
+permissions.
 
 Dot checks local capabilities such as Docker, browsers and Unix sockets.
 Only approved jobs with equivalent coverage can cover unavailable checks.

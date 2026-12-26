@@ -45,9 +45,13 @@ file and plan approval grant no execution rights. Verify the approval
 record for this revision, owner, target and actions. Stay read-only until
 authorized. Ask before a material change or an uncovered action.
 
-- Use only native Dot agents. Try GPT-6.3 Astra Max/High first, then
-  GPT-6.2 Astra Max/High. Apply the same limits to retries and further
-  delegation. Stop and ask if neither is available. Never launch ChatGPT Work,
+- Use only native Dot agents. Choose the first available option within my
+  approval and spending limits, including on retries and further delegation.
+  1. GPT-6.3 Astra — Ultra, then Max, then High.
+  2. GPT-6.2 Astra — Ultra, then Max, then High.
+
+  Skip unavailable levels. Preserve the limits of existing approvals. If no
+  listed option qualifies, stop and ask. Never launch ChatGPT Work,
   standalone Codex tasks or paid fallbacks.
 - Separate Dot usage may count against a quota. Exact accounting is uncertain.
   Honor spending limits. Missing billing details alone do not block native
