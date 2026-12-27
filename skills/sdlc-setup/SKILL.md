@@ -54,9 +54,9 @@ or dependencies without changing sign-ins, tool settings or repositories.
 
 Use the host's skill inventory and the Agent Skills CLI with Node.js 22.20+.
 Prefer the user's chosen source or the source of this installation, including
-a local marketplace checkout. The published source is
-`markhuangai/agent-remote-dev-skills`. Check availability at the selected
-revision and inspect both scopes for collisions or shadowed skills.
+a local marketplace checkout. The published source is `markhuangai/skills`.
+Check availability at the selected revision and inspect both scopes for
+collisions or shadowed skills.
 
 ```bash
 npx --yes skills@1.8.1 add "$source" --list

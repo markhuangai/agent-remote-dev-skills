@@ -21,12 +21,12 @@ await run({
   paginate: async (endpoint, input) => {
     assert.equal(endpoint, 'jobs');
     assert.deepEqual(input, {
-      owner: 'markhuangai', repo: 'agent-remote-dev-skills',
+      owner: 'markhuangai', repo: 'skills',
       run_id: 10, filter: 'all', per_page: 100,
     });
     return jobs;
   },
-}, { repo: { owner: 'markhuangai', repo: 'agent-remote-dev-skills' }, runId: 10 }, {
+}, { repo: { owner: 'markhuangai', repo: 'skills' }, runId: 10 }, {
   setFailed: message => failures.push(message),
 }, { env: { GITHUB_RUN_ATTEMPT: '2' } });
 console.log(JSON.stringify(failures));
