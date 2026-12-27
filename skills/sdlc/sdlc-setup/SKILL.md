@@ -52,11 +52,23 @@ or dependencies without changing sign-ins, tool settings or repositories.
 
 ## Install and verify
 
-Use the host's skill inventory and the Agent Skills CLI with Node.js 22.20+.
-Prefer the user's chosen source or the source of this installation, including
-a local marketplace checkout. The published source is `markhuangai/skills`.
-Check availability at the selected revision and inspect both scopes for
-collisions or shadowed skills.
+Check the host's skill inventory and both installation scopes for collisions
+or shadowed skills. In Codex, count enabled `markhuangai-skills:<name>` entries
+toward the matching names above. Avoid installing duplicate copies.
+
+For all skills in a persistent Codex home with automatic updates, use the
+[plugin instructions](README.md#codex-plugin). Check the installed plugin
+with `codex plugin list --marketplace markhuangai --json`. Verify its release
+tag, commit and enabled state. For previews, show the proposed commands
+without installing or upgrading anything.
+
+For individual or project copies, use the Agent Skills CLI with Node.js 22.20+.
+Honor the user's chosen source, including local checkouts and explicit pins.
+Otherwise use the latest stable GitHub release. Resolve the tag with
+`gh api repos/markhuangai/skills/releases/latest -q .tag_name` and set
+`source="markhuangai/skills@$tag"`. If lookup fails, use a verified release
+tag or report the blocker. Never silently fall back to the default branch.
+Check availability at the selected revision.
 
 ```bash
 npx --yes skills@1.8.1 add "$source" --list

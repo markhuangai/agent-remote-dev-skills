@@ -6,12 +6,17 @@ continue from `sdlc-plan`.
 
 ## Install the delivery skills
 
-For delivery alone, install these four skills together. This example uses
-Codex in one project.
+The Codex plugin already includes the four delivery skills. With the plugin,
+use `$markhuangai-skills:sdlc-plan-implementation` in the example below.
+
+For delivery alone in one Codex project, install these four skills together.
+This Bash command uses Node.js 22.20+ and an authenticated GitHub CLI to
+select the latest stable release. Back up custom copies before installing.
 
 ```bash
-npx --yes skills@1.8.1 add markhuangai/skills --agent codex --copy --yes \
-  --skill sdlc-plan-implementation plan-audit sdlc-verify pr-review-loop
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" --agent codex --copy --yes \
+    --skill sdlc-plan-implementation plan-audit sdlc-verify pr-review-loop
 ```
 
 You also need Git, an authenticated GitHub CLI, Python 3.12+, the project's

@@ -5,28 +5,133 @@ and get pull requests ready for human review.
 
 ## Quick start
 
-With Node.js 22.20+ installed, run this in your project to add all eight skills
-to Codex. Check for custom copies first, since the installer can replace them.
+### Codex with automatic updates
+
+Run these commands once to use all eight skills across Codex projects.
+If you already have manual copies or symlinks, choose one install method
+to avoid duplicate skills.
 
 ```bash
-npx --yes skills@1.8.1 add markhuangai/skills --agent codex --copy --yes --skill '*'
+codex plugin marketplace add markhuangai/skills
+codex plugin add markhuangai-skills@markhuangai
 ```
 
-To install individual skills, use their names without the folder prefixes.
-For example, this picks one skill from each category.
-
-```bash
-npx --yes skills@1.8.1 install markhuangai/skills --agent codex --copy --yes --skill sdlc-plan roast-me
-```
-
-Then try this in Codex.
+Start a new Codex session and try this.
 
 ```text
-$sdlc-plan Help store managers import products from CSV. Plan the change and stop before implementation.
+$markhuangai-skills:sdlc-plan Help store managers import products from CSV. Plan the change and stop before implementation.
 ```
 
-For Claude Code, OpenCode, shared agents or individual installs, see the
-[setup guide](skills/sdlc/sdlc-setup/README.md).
+Codex checks the [marketplace](.agents/plugins/marketplace.json) at startup.
+You get the next stable release when the maintainer updates the pinned
+commit. Unreleased changes on `main` stay out of your installation.
+When following the guides below, prefix skill names with `$markhuangai-skills:`.
+
+### Install the latest stable release in a project
+
+Choose your CLI and paste its entire block into Bash in your project.
+Each block installs all eight skills using Node.js 22.20+ and an authenticated
+GitHub CLI (`gh`). Back up custom copies first. Claude Code uses
+`.claude/skills/`. The other CLIs below share `.agents/skills/`, so you
+only need to install there once per project.
+
+<details open>
+<summary><strong>Claude Code</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent claude-code --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>Antigravity CLI (AGY)</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent antigravity-cli --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>Codex CLI (manual project copies)</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent codex --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>Gemini CLI</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent gemini-cli --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>GitHub Copilot CLI</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent github-copilot --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>OpenCode</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent opencode --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>Cursor CLI</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent cursor --copy --yes --skill '*'
+```
+
+</details>
+
+<details>
+<summary><strong>Pi</strong></summary>
+
+```bash
+tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+  npx --yes skills@1.8.1 add "markhuangai/skills@$tag" \
+    --agent pi --copy --yes --skill '*'
+```
+
+</details>
+
+**To upgrade**, rerun your block. It resolves GitHub's latest stable tag
+each time. Manual copies stay on the selected tag with `skills update`.
+The version in `skills@1.8.1` selects the installer.
+
+To pick individual skills, replace `--skill '*'` with `--skill sdlc-plan roast-me`.
+Manual Codex copies use short names like `$sdlc-plan`. Without `gh`, use the
+tagged command on the [latest release](https://github.com/markhuangai/skills/releases/latest).
+See the [setup guide](skills/sdlc/sdlc-setup/README.md) for shared agents,
+plugin verification and other install options.
 
 ## Choose a skill
 

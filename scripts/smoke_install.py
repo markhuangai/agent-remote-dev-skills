@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -15,6 +16,31 @@ ROOT = Path(__file__).resolve().parents[1]
 DELIVERY = ("sdlc-plan-implementation", "plan-audit", "sdlc-verify", "pr-review-loop")
 SKILLS = ("sdlc-setup", "sdlc-plan", "remote-dot-handoff", *DELIVERY, "roast-me")
 AGENT_PATHS = {"codex": ".agents/skills", "claude-code": ".claude/skills", "opencode": ".agents/skills"}
+
+
+def verify_marketplace_pin() -> None:
+    marketplace = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text(encoding="utf-8"))
+    (plugin,) = marketplace["plugins"]
+    if f"{plugin['name']}@{marketplace['name']}" != "markhuangai-skills@markhuangai":
+        raise RuntimeError("Codex plugin ID differs from the documented install command")
+    source = plugin["source"]
+    url = "https://github.com/markhuangai/skills.git"
+    if source["source"] != "url" or source["url"] != url or plugin["skills"] != "./skills":
+        raise RuntimeError("Expected the GitHub catalog's skills directory as the plugin source")
+    tag = source["ref"]
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or tag != f"v{plugin['version']}":
+        raise RuntimeError(f"Expected a stable release tag matching plugin version {plugin['version']}")
+
+    # Codex uses the SHA even when the ref points elsewhere. Peel annotated tags.
+    ref = f"refs/tags/{tag}"
+    peeled = ref + "^{}"
+    result = subprocess.run(["git", "ls-remote", "--tags", url, ref, peeled],
+                            text=True, capture_output=True, check=True, timeout=30)
+    refs = {name: sha for sha, name in (line.split() for line in result.stdout.splitlines())}
+    commit = refs.get(peeled) or refs.get(ref)
+    if not commit or source["sha"] != commit:
+        raise RuntimeError(f"Plugin SHA {source['sha']} does not match {tag} ({commit or 'tag missing'})")
+    print(f"Codex plugin: verified {tag} at {commit}.", flush=True)
 
 
 def install_and_verify(
@@ -49,6 +75,7 @@ def install_and_verify(
 
 
 def main() -> None:
+    verify_marketplace_pin()
     environment = {**os.environ, "DISABLE_TELEMETRY": "1", "NO_COLOR": "1"}
     with tempfile.TemporaryDirectory(prefix="skill-marketplace-install-") as directory:
         workspace = Path(directory)

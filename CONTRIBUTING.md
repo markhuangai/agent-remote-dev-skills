@@ -15,7 +15,8 @@ unique across categories because the installer uses the name alone.
 
 ## Check your changes
 
-From the repository root, use Python 3.12+ and Node.js 22.20+.
+From the repository root, use Python 3.12+, Node.js 22.20+ and Git with
+access to the public GitHub repository.
 
 ```bash
 python3 -m venv .venv
@@ -27,7 +28,8 @@ python3 -m venv .venv
 ```
 
 The [validation workflow](.github/workflows/validate-skills.yml) runs the same
-checks. The smoke test uses `skills@1.8.1` to install the catalog, individual
+checks. The smoke test verifies the Codex plugin's version and commit against
+the published Git tag. It uses `skills@1.8.1` to install the catalog, individual
 skills, a selection from both categories and the delivery set into temporary
 Codex, Claude Code and OpenCode projects. It checks the installed files
 against the originals.
@@ -39,3 +41,29 @@ repository validator and installation checks above to verify the package.
 For instruction changes, exercise a realistic task and a relevant failure
 case, such as a missing dependency or a review of an outdated commit. Include
 the observed behavior in your PR.
+
+## Promote a stable release to Codex
+
+The [marketplace](.agents/plugins/marketplace.json) lives on `main`. Its
+plugin source points to a released commit. Keep the marketplace and plugin
+names unchanged so existing installs receive updates.
+
+1. Publish a stable GitHub release with a `vMAJOR.MINOR.PATCH` tag. Include a
+   tagged install command in its notes for people without the GitHub CLI.
+2. Confirm the [latest release](https://github.com/markhuangai/skills/releases/latest)
+   is the one to promote. Fetch the tag and resolve its commit.
+
+   ```bash
+   tag=$(gh api repos/markhuangai/skills/releases/latest -q .tag_name) &&
+     git fetch origin "refs/tags/$tag" &&
+     git rev-parse 'FETCH_HEAD^{commit}'
+   ```
+
+3. Set the plugin's `version` to the tag without `v`, `source.ref` to the tag
+   and `source.sha` to the full commit printed above. Codex uses the SHA
+   even if the tag disagrees. Run the checks above before publishing the pin.
+4. Once the pin reaches `main`, verify the [quick start](README.md#quick-start)
+   in a clean Codex home. For an existing install, run
+   `codex plugin marketplace upgrade markhuangai` and
+   `codex plugin list --marketplace markhuangai --json`. Check the installed
+   version, source commit and available skills in a new session.
