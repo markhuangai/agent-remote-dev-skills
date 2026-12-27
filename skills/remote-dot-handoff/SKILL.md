@@ -84,7 +84,7 @@ authorized. Ask before a material change or an uncovered action.
    Snippets or descriptions cannot substitute for patches.
 3. Check even prewritten patches against the exact current base. Have fresh
    independent native read-only critics inspect scope, correctness, architecture,
-   edge cases and test coverage. The planner revises and repeats independent
+   supported failures and coverage. The planner revises and repeats independent
    critique until material findings are resolved. Obtain my required approval
    of the exact revision and delivery actions before creating a worktree or
    editing. Reuse verifiable approval that already covers this work.
@@ -120,6 +120,14 @@ isolation cannot be verified, hold delivery and ask me. Never change owners.
 
 ```markdown
 ## Validation and independent review
+
+From planning through PR feedback, request changes only for unmet obligations
+or a supported path past existing safeguards to material harm. Resolve
+credible risks before proceeding. Reject speculation. Advice alone permits
+approval without edits. When fixes revisit a decision, add a mechanism or
+expand scope, compare cumulative product, test and other changes with the
+first proposal. Prefer one correction at the owner. Reuse real checks and
+fixtures, cover distinct gaps and preserve required tests.
 
 Before implementation check local capabilities, including Docker, browsers and Unix
 sockets. Keep required pre-push checks separate from post-push gates. Use
@@ -158,7 +166,7 @@ Report the last confirmed remote SHA, local-only progress and blockers.
 
 Follow the approved PR review loop. Include authorized closing references
 only for verified, fully addressed issues. Check current-head reviews,
-validate findings, fix proven in-scope defects through this mode and repeat
+validate findings, apply required in-scope fixes through this mode and repeat
 the gates on each new head. For review-gated CI, verify the early checks and
 reviews, request full validation only when authorized, confirm it started
 for this SHA and require the full CI/E2E results. Never finish at `reviews_clean`.

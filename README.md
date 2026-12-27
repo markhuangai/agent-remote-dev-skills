@@ -124,13 +124,13 @@ related questions and waits for your answers before drafting affected work.
 Each ticket covers one topic, from implementation through verification.
 An import ticket might include a fresh agent using a sandbox storefront
 without a walkthrough. A separate check confirms the products and prices
-persisted. During authorized delivery, reproducible defects go back to the
+persisted. During authorized delivery, required fixes go back to the
 implementer with the run ID and diagnostic evidence. The corrected build
 must pass a clean rerun. Planning alone does not launch the app or file issues.
 
-A fresh critic challenges the ranking, coverage and scope. Any new decision
-comes back to you. Every participant must agree to the same revision. Edits
-reopen review. Open decisions or missing reviews leave a provisional plan.
+A fresh critic challenges the ranking, coverage and scope. Advice can accompany
+approval. Every participant must agree to the same revision. Edits reopen
+review. Open decisions or missing reviews leave a provisional plan.
 
 Keep the final plan in chat, save it as local Markdown files or publish GitHub
 issues. The planner offers the choice if you haven't specified it. For work
@@ -222,6 +222,11 @@ when the evidence settles it within scope. If a preference is unclear, even
 on a minor point raised in review, the implementer checks prior decisions
 and brings the remaining choice back to you.
 
+The [review guide](skills/sdlc-plan-implementation/references/review-fixes.md)
+distinguishes required fixes from advice, unsupported claims and unresolved
+risks. When fixes accumulate, the agent compares product code, tests and
+other changes with the first candidate and checks for a smaller remedy.
+
 Delivery runs the agreed QA at the chosen stage. When the plan calls for a
 fresh agent, it operates the real interface in an isolated environment.
 The coordinator verifies the resulting state and links failures to the build
@@ -245,7 +250,7 @@ flowchart TD
     B --> C[Plan audit]
     C -->|Plan gap| B
     C -->|Conformant| D[Verify requested outcomes and quality]
-    D -->|In-scope defect| B
+    D -->|Required fix| B
     D -->|Verified| E[Run local tests and agreed pre-PR QA]
     E -->|Fix required| B
     E -->|Pass| F[Publish or update PR]

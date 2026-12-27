@@ -34,28 +34,36 @@ delegate, run tests, edit files or mutate Git or external state.
 
 ## Review the actual behavior
 
-1. Derive the expected outcomes from the request and approved clarifications.
-   Trace each through callers, changed code and tests. Flag omitted behavior
-   even when the plan never mentioned it. Respect explicit scope decisions.
-2. Inspect the affected paths for correctness, regressions, failure handling,
-   maintainability and applicable security and privacy requirements. Use the
-   project's conventions and supported environments. Exclude unrelated
-   pre-existing issues and stylistic preferences.
-3. Check whether real tests or other assigned checks would detect the relevant
-   failures. Identify important gaps even if every planned test exists.
-   Distinguish inspected test logic from passing execution evidence.
+1. Trace the requested outcomes, exclusions and mandatory rules through callers,
+   changed code and tests. Catch omissions even when the plan missed them.
+   Check correctness, failure handling, maintainability, security and privacy
+   against project conventions and supported environments.
+2. For a claimed regression, show how a supported input, operation or failure
+   reaches the changed decision, defeats existing safeguards and causes material
+   harm. Check against the base. An injected state alone proves only what
+   follows it. Honor explicit recovery guarantees and rare reachable failures.
+3. Credit existing checks that exercise the real path. For a coverage gap,
+   name the required assertion or distinct material failure they would miss.
+   Inspect test logic separately from evidence of execution.
 
 ## Return a decision
 
 Record the reviewer launch and session when exposed, base SHA, reviewed
 source state, evidence per requested outcome and quality checks performed.
-For each finding, give the trigger, consequence, file and line evidence, and
-minimum correction or decision needed. Separate optional suggestions.
+Group variants by cause. Cite the requirement or trigger, consequence,
+file and line evidence, and minimum outcome needed at the existing owner.
 
-- `verified` — every outcome is covered and no material finding remains.
-- `changes_required` — evidence shows a gap the caller can fix within scope.
-- `blocked` — the request, scope or evidence is unclear, a finding needs a
-  scope decision, or an independent review cannot be completed.
+- **Required** — a missing obligation or a material defect introduced or
+  worsened by the change. Return `changes_required` for settled in-scope fixes.
+- **Advisory** — show a concrete, limited impact and why it can wait.
+- **Rejected** — omit speculative extensions, disproved claims, unrelated
+  pre-existing issues and preferences.
+- **Unresolved** — return `blocked` for an incomplete review, unclear scope,
+  a remedy that needs a user decision or missing evidence for a credible
+  material risk. Name the missing fact or decision.
+
+Return `verified` when all outcomes are covered and no required or unresolved
+finding remains. Advice alone never requires an edit or another review.
 
 The caller must reject a missing, incomplete or stale result. Never substitute
 self-review. After any change, verify the complete new state from scratch.
