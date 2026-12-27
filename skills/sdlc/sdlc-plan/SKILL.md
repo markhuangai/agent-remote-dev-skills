@@ -199,9 +199,11 @@ Include the following instructions in the plan for authorized delivery.
    setup failures, product defects and usability suggestions. A blocked run
    stays unverified. Keep findings with the ticket. Filing external issues
    requires separate authorization.
-2. Route required in-scope fixes to the implementer with evidence. Verify
-   the cause with existing or focused regression coverage. Return new scope
-   or trade-offs to the user before adding work.
+2. Track fixes by failed outcome and cause. Report unrelated issues separately.
+   Before expanding scope, repeating a correction or fixing a regression from
+   an earlier fix, show a narrower option and wait for the user's explicit
+   decision. Only then route authorized work to the implementer with evidence.
+   Verify the cause with existing checks or focused regression coverage.
 3. Repeat required reviews and tests on the corrected revision. Reset the
    test state and repeat the failed task with a fresh agent when applicable.
    Link the result to the original finding. Advance only when required checks

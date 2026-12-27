@@ -61,6 +61,9 @@ Permit only these categories:
 Use concrete repository evidence and exact plan criteria for each finding.
 Distinguish implementation requirements from later delivery steps. Record
 pending tests, publication and CI as later gates without certifying them.
+For changes to shared behavior, identify the plan criterion that requires
+them. Flag unnecessary new responsibilities as `unapproved_scope` even when
+they were added to fix an earlier change. A shared file alone is insufficient evidence.
 Illustrative snippets do not prohibit equivalent implementations. Exclude
 pre-existing behavior, unrelated work and speculative extensions. Credit
 existing tests that exercise the planned criterion at the required layer.

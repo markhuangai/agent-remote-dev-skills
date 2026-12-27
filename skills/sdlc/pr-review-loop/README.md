@@ -31,6 +31,11 @@ replacing the CSV parser, the agent first checks which supported input
 fails. If the cause is a missing price check, it fixes that check and keeps
 the parser. Advisory findings stay visible without starting another fix cycle.
 
+If a fix fails to solve the problem or causes another regression, the agent
+pauses and asks you how to proceed. A required check can block handoff even
+when the failure predates the PR. Fixing an unrelated issue in this PR
+requires your explicit approval, including for test changes.
+
 After each push, the agent verifies the new commit. The default wait is up
 to 90 minutes per commit, with two-minute checks and a three-minute stability
 window. A timeout reports the missing result and next action.

@@ -141,12 +141,26 @@ Make the smallest change that meets the plan and repository rules, including
 required diagnostics. Reuse working patterns, fixtures and real behavior checks.
 Add coverage for a required assertion or distinct failure existing tests miss.
 
-Before the first review, note the candidate's scope and diff size for product
-code, tests and other work, including new files. Keep this comparison point
-across fixes. For review, QA and CI findings, use the
-[decision guide](references/review-fixes.md) before deciding whether to edit.
-Apply only required fixes. Return open choices to the user. A settled
-in-scope correction needs no new approval.
+## Before fixing a finding
+
+Before the first review, record the candidate's scope and diff size for
+product code, tests and other work, including new files. Keep this baseline
+and a short history of each failed outcome, its cause and attempted fixes
+across revisions, handoffs and resumptions. Keep that history with the caller.
+
+Apply the [decision guide](references/review-fixes.md) to review, QA and CI
+findings **before changing code or tests**. A blocker can prevent publication
+without authorizing a fix.
+
+- Make the smallest authorized first correction for a confirmed failure.
+  Prefer narrowing the patch if that restores the required behavior.
+- Report unrelated issues separately. Get explicit user approval before
+  including them or changing behavior beyond the approved scope.
+- Pause before fixing the same failure or cause again, or repairing a
+  regression from a previous fix. Show what failed, what grew and the
+  smallest safe alternative.
+  Ask the user how to proceed and wait before another edit or review cycle.
+  This applies even when the test, reviewer or commit changes.
 
 ## Review and test every revision
 
@@ -219,13 +233,12 @@ saved PR identity, head, base and body. Prefer a structured body or `--body-file
 for multiline content.
 
 Invoke `pr-review-loop` with the PR, brief, plan, repository findings, approval,
-initial diff comparison, both reviews, checks due by handoff and local evidence
-tied to the published SHA. Keep advisory results and later release checks
-outside the loop's mandatory assignments.
+initial diff comparison, fix history, both reviews, checks due by handoff
+and local evidence tied to the published SHA. Keep advisory results and
+later release checks outside the loop's mandatory assignments.
 
-For this handoff, the rules in **Compare open choices** take precedence over
-the loop's standalone threshold for asking the user. Ask before acting on
-any unresolved choice, even when the remedy leaves the contract unchanged.
+Keep **Compare open choices** and **Before fixing a finding** in force after
+publication, including when the remedy leaves the public contract unchanged.
 Apply the same review and test steps before every fix push.
 On each new head, run agreed PR-stage QA against that revision and recheck
 CI and configured reviewers, including in repositories without CI.
