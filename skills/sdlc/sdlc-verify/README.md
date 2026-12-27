@@ -1,30 +1,30 @@
-# Check a change against the original request
+# Check a change against the plan and the original request
 
-Use `sdlc-verify` to catch missing outcomes and regressions, even when the
-implementation follows the plan exactly.
+Use `sdlc-verify` before opening a PR or pushing a fix. It includes the plan
+conformance check previously offered separately as `plan-audit`.
 
 ```text
-$sdlc-verify Review the change from <base SHA> through the current checkout.
-Use my original CSV import request above, including the requirement to preserve
-existing prices when an import fails.
+$sdlc-verify Check the current checkout from <base SHA> against revision 2 of
+plans/import.md and my original CSV import request above. Existing prices
+must survive a failed import.
 ```
 
-Supply the original request, clarifications, exclusions and exact base commit.
-A fresh read-only reviewer traces the behavior through the code and tests.
-The reviewer needs access to the full checkout and leaves test execution
-to the caller.
+Supply the exact plan, planned tests, original request, clarifications,
+exclusions and base commit. If the plan is the entire request, say so.
+Two independent read-only reviewers inspect the same checkout, including
+uncommitted changes. The caller runs the tests.
 
-For example, a plan might specify how to report an invalid price but omit
-what happens to earlier rows. If the importer saves those rows before it
-stops, a failed import can still change prices. The reviewer should show
-where that happens and whether an existing test would catch it.
+| Reviewer | What it checks in this example | Passing verdict |
+| --- | --- | --- |
+| Plan | Does the importer report the invalid row and do the planned tests cover it? | `conformant` |
+| Request and quality | Could the importer save earlier rows before failing, even if the plan omitted that case? | `verified` |
 
-| Verdict | Meaning |
-| --- | --- |
-| `verified` | The requested outcomes are covered. Advisory findings can remain. |
-| `changes_required` | The reviewer found a missing requirement or material defect with an in-scope fix. |
-| `blocked` | A decision, independent review or evidence for a credible material risk is missing. |
+You get both verdicts with evidence. A plan gap returns `nonconformant` and
+a required product correction returns `changes_required`. Either role can
+return `blocked` when it lacks evidence or a decision. Both must pass for
+the same revision. A code or test change requires both reviews again.
 
-Use `plan-audit` for a separate check against the exact plan.
+If you use a custom plan auditor, select it explicitly for the first role.
+The request reviewer remains independent.
 
 [Agent instructions](SKILL.md)

@@ -7,7 +7,7 @@ and get pull requests ready for human review.
 
 ### Codex with automatic updates
 
-Run these commands once to use all eight skills across Codex projects.
+Run these commands once to use the full catalog across Codex projects.
 If you already have manual copies or symlinks, choose one install method
 to avoid duplicate skills.
 
@@ -30,7 +30,7 @@ When following the guides below, prefix skill names with `$markhuangai-skills:`.
 ### Install the latest stable release in a project
 
 Choose your CLI and paste its entire block into Bash in your project.
-Each block installs all eight skills using Node.js 22.20+ and an authenticated
+Each block installs the full catalog using Node.js 22.20+ and an authenticated
 GitHub CLI (`gh`). Back up custom copies first. Claude Code uses
 `.claude/skills/`. The other CLIs below share `.agents/skills/`, so you
 only need to install there once per project.
@@ -141,9 +141,8 @@ plugin verification and other install options.
 | Turn an idea or ticket into a reviewed plan | [sdlc-plan](skills/sdlc/sdlc-plan/README.md) |
 | Export a plan for Dot | [remote-dot-handoff](skills/sdlc/remote-dot-handoff/README.md) |
 | Take an approved plan through implementation, tests and PR review | [sdlc-plan-implementation](skills/sdlc/sdlc-plan-implementation/README.md) |
-| Check the implementation against the exact plan | [plan-audit](skills/sdlc/plan-audit/README.md) |
-| Check the original request and look for regressions | [sdlc-verify](skills/sdlc/sdlc-verify/README.md) |
-| Resolve feedback and check CI on an open PR | [pr-review-loop](skills/sdlc/pr-review-loop/README.md) |
+| Check the implementation against the plan and original request independently | [sdlc-verify](skills/sdlc/sdlc-verify/README.md) |
+| Assess PR feedback, fix necessary defects and check CI | [pr-review-loop](skills/sdlc/pr-review-loop/README.md) |
 | Get a personal roast based on my chats | [roast-me](skills/meme/roast-me/README.md) |
 
 [Contributing](CONTRIBUTING.md) · [Apache 2.0 license](LICENSE)

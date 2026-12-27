@@ -2,7 +2,8 @@
 
 Use `pr-review-loop` on an open, non-draft GitHub PR. Start in the target
 checkout on the PR branch with Git, an authenticated GitHub CLI, Python
-3.12+ and the project's test tools.
+3.12+ and the project's test tools. The agent needs independent read-only
+sessions. You can use this skill on its own for an existing PR.
 
 ## Choose what the agent can do
 
@@ -25,11 +26,19 @@ once per check and commit. Merging and deploying require separate permission.
 
 ## What the loop checks
 
-The agent confirms which checks and reviewers the repository requires,
-then evaluates feedback against the current change. If a reviewer proposes
-replacing the CSV parser, the agent first checks which supported input
-fails. If the cause is a missing price check, it fixes that check and keeps
-the parser. Advisory findings stay visible without starting another fix cycle.
+One independent assessor investigates each batch before the agent acts.
+It can consult a specialist on a specific question. You get the evidence,
+impact and a recommendation for each decision.
+
+For example, a CSV importer saves an invalid price. One reviewer suggests
+checking the price and another wants a new parser. The agent fixes the
+confirmed validation defect automatically within scope and asks you about
+the optional parser change. If you decline, it explains why in the thread
+and resolves it without another prompt. It opens no follow-up issue on its own.
+
+Every fix requires the assigned checks. When delivering an approved plan,
+both `sdlc-verify` reviewers must also pass the revised code before each
+push. See the [assessment guide](references/assess-findings.md).
 
 If a fix fails to solve the problem or causes another regression, the agent
 pauses and asks you how to proceed. A required check can block handoff even

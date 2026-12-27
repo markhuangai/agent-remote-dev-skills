@@ -1,4 +1,4 @@
 interface:
   display_name: "PR Review Loop"
-  short_description: "Resolve PR blockers and verify configured gates"
-  default_prompt: "Use $pr-review-loop to validate findings, fix in-scope blockers, and wait for passing current-head CI and the repository's configured automated reviews."
+  short_description: "Assess PR feedback and fix necessary issues"
+  default_prompt: "Use $pr-review-loop to independently assess each batch, fix necessary in-scope issues, ask about optional changes and verify CI and reviews."

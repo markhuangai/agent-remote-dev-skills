@@ -25,10 +25,9 @@ planning and delivery rows. Setup itself has no runtime role.
 | --- | --- | --- |
 | Plan | `sdlc-plan` | Specialists and a fresh independent critic for a final plan |
 | Export a plan for Dot | `remote-dot-handoff` | An identified source plan for v2 or a finished plan for v1, and a writable destination |
-| Deliver a supplied plan through PR review | `sdlc-plan-implementation`, `plan-audit`, `sdlc-verify`, `pr-review-loop` | All three rows below and the target's test tools |
-| Check plan conformance | `plan-audit` | Git and a fresh read-only subagent without inherited conversation |
-| Verify requested outcomes and code quality | `sdlc-verify` | Git and a separate fresh read-only subagent without inherited conversation |
-| Review an existing GitHub PR | `pr-review-loop` | Git, authenticated GitHub CLI and Python 3.12+ |
+| Deliver a supplied plan through PR review | `sdlc-plan-implementation`, `sdlc-verify`, `pr-review-loop` | Both rows below and the target's test tools |
+| Verify plan conformance, outcomes and code quality | `sdlc-verify` | Git and two independent read-only reviewers |
+| Review an existing GitHub PR | `pr-review-loop` | Git, authenticated GitHub CLI, Python 3.12+ and one independent assessor per batch |
 
 ## Check the agent
 
@@ -36,6 +35,7 @@ Use the active CLI's native subagents and leave model selection to the host.
 Verify the harness can start distinct review sessions with history inheritance
 disabled and access to the implementing checkout. A tool listing alone cannot prove
 launch succeeded. Report untested capabilities separately from verified ones.
+The assessor must be separate from both reviewers and the implementer.
 Neither review requires another CLI, account login or review workflow by default.
 
 If the user wants an existing external tool, confirm how it starts an isolated
@@ -68,7 +68,9 @@ Otherwise use the latest stable GitHub release. Resolve the tag with
 `gh api repos/markhuangai/skills/releases/latest -q .tag_name` and set
 `source="markhuangai/skills@$tag"`. If lookup fails, use a verified release
 tag or report the blocker. Never silently fall back to the default branch.
-Check availability at the selected revision.
+Check availability and dependencies at the selected revision. For older
+releases, follow their own delivery skill list. Preserve separately installed
+custom auditors and use them only when explicitly selected.
 
 ```bash
 npx --yes skills@1.8.1 add "$source" --list
@@ -79,11 +81,12 @@ npx --yes skills@1.8.1 list --agent "$agent" --global --json
 For a check or preview, report the exact proposed command and stop before
 installation. For an authorized install, include only missing names for the
 chosen scope and CLI. Preserve custom copies and obtain explicit permission
-before replacement. For example, to add delivery to a shared agent,
+before replacement. For a release with both reviews in `sdlc-verify`,
+install the delivery set on a shared agent with this command.
 
 ```bash
 npx --yes skills@1.8.1 add "$source" --agent "$agent" --global --copy --yes \
-  --skill sdlc-plan-implementation plan-audit sdlc-verify pr-review-loop
+  --skill sdlc-plan-implementation sdlc-verify pr-review-loop
 ```
 
 Omit `--global` for project scope. Skip installation when all selected packages

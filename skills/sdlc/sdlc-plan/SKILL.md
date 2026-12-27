@@ -199,11 +199,14 @@ Include the following instructions in the plan for authorized delivery.
    setup failures, product defects and usability suggestions. A blocked run
    stays unverified. Keep findings with the ticket. Filing external issues
    requires separate authorization.
-2. Track fixes by failed outcome and cause. Report unrelated issues separately.
-   Before expanding scope, repeating a correction or fixing a regression from
-   an earlier fix, show a narrower option and wait for the user's explicit
-   decision. Only then route authorized work to the implementer with evidence.
-   Verify the cause with existing checks or focused regression coverage.
+2. Before any fix, send each batch to one independent read-only assessor.
+   Include the approved scope, evidence and fix history by outcome and cause.
+   Automatically route necessary, authorized first corrections within scope.
+   Group optional changes for the user's decision. For new scope, repeated
+   failures or causes, or regressions from earlier fixes, show the failure,
+   cumulative growth and a narrower option. Wait for an explicit decision
+   before another edit or review covering that issue. Explain each declined
+   finding on the PR and resolve applicable threads as authorized.
 3. Repeat required reviews and tests on the corrected revision. Reset the
    test state and repeat the failed task with a fresh agent when applicable.
    Link the result to the original finding. Advance only when required checks
@@ -214,8 +217,8 @@ Include the following instructions in the plan for authorized delivery.
 
 Turn the chosen approach into one revision with the goal, scope, ordered changes,
 dependencies, acceptance checks, risks and mitigations. Show the delivery sequence
-and stop conditions explicitly. Include implementation, separate `plan-audit`
-and `sdlc-verify` reviews, local tests, PR creation, expected CI and reviewers,
+and stop conditions explicitly. Include implementation, both independent
+`sdlc-verify` reviews, local tests, PR creation, expected CI and reviewers,
 fixes and rechecks, then handoff for human review without merging.
 
 Keep one topic per ticket. Include its behavior and exclusions, implementation,

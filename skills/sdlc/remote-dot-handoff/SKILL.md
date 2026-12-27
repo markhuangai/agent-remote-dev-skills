@@ -127,14 +127,23 @@ credible risks before proceeding. Reject speculation. Advice alone permits
 approval without edits. Reuse real checks and fixtures, cover distinct gaps
 and preserve required tests.
 
-Track failed outcomes, causes and fixes across workers, resets and pushes.
-Report unrelated issues separately. A failed check can block delivery
-without authorizing a fix. When changes add a mechanism or revisit a decision,
-compare cumulative product, test and other changes with the first proposal.
-Prefer one correction at the owner. Before expanding scope, fixing the same
-failure or cause again, or repairing a regression from a previous fix,
-show me the failure and a narrower option. Wait for my explicit decision
-before assigning or making further code or test edits or starting another round.
+Before acting on each local or PR batch, have one fresh read-only assessor
+independent of the implementer and both reviewers evaluate every finding.
+Supply the brief, approved plan, exact change, evidence and history of failed
+outcomes, causes and fixes across workers, resets and pushes. Allow focused
+specialist consultation. Block missing, incomplete or stale assessments.
+Compare cumulative changes with the first proposal and prefer narrowing the
+patch. Automatically apply only confirmed, necessary, authorized first fixes
+within scope through the selected mode. Bring me other choices together with
+impact and recommendations. Wait for my decision before optional edits.
+For new scope, repeated failures or causes, or regressions from earlier
+fixes, show me the failure, cumulative growth and the smallest safe option.
+Wait for my explicit decision before assigning or making edits or starting
+another review covering that issue. Independent approved work can continue.
+Explain each declined finding on the PR without another prompt. Verify
+authorized replies and resolutions on each thread. For feedback without a
+thread, verify a PR comment linking the source. Keep mandatory failures
+blocking and unresolved risks open.
 
 Before implementation check local capabilities, including Docker, browsers and Unix
 sockets. Keep required pre-push checks separate from post-push gates. Use
@@ -150,11 +159,11 @@ native read-only reviewers without inherited history. Each must independently
 read this exact unpushed state and return matching identities and evidence.
 Never give either the implementer's rationale or the other's findings.
 
-- Give plan-audit the exact approved plan and planned tests. Require
+- Give the first sdlc-verify reviewer the exact plan and planned tests. Require
   `conformant` for each applicable criterion and test through this checkpoint.
-- Give sdlc-verify the original request, clarifications, approved scope and
-  exclusions. Require `verified` for outcomes, architecture, regressions,
-  quality and coverage, including anything the plan missed.
+- Give the second sdlc-verify reviewer the original request, clarifications,
+  approved scope and exclusions. Require `verified` for outcomes, architecture,
+  regressions, quality and coverage, including anything the plan missed.
 
 Run the approved checks at their assigned stages. Record actual commands,
 results and tested source identity separately from review evidence. Any
@@ -173,8 +182,8 @@ Report the last confirmed remote SHA, local-only progress and blockers.
 
 Follow the approved PR review loop. Include authorized closing references
 only for verified, fully addressed issues. Check current-head reviews,
-validate findings, apply required in-scope fixes through this mode and repeat
-the gates on each new head. For review-gated CI, verify the early checks and
+assess findings and apply automatic and user-selected fixes through this mode.
+Repeat the gates on each new head. For review-gated CI, verify the early checks and
 reviews, request full validation only when authorized, confirm it started
 for this SHA and require the full CI/E2E results. Never finish at `reviews_clean`.
 Require passing evidence for the exact head and cases. Stale, skipped or

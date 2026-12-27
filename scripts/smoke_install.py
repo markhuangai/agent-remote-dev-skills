@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DELIVERY = ("sdlc-plan-implementation", "plan-audit", "sdlc-verify", "pr-review-loop")
+DELIVERY = ("sdlc-plan-implementation", "sdlc-verify", "pr-review-loop")
 SKILLS = ("sdlc-setup", "sdlc-plan", "remote-dot-handoff", *DELIVERY, "roast-me")
 AGENT_PATHS = {"codex": ".agents/skills", "claude-code": ".claude/skills", "opencode": ".agents/skills"}
 
@@ -91,7 +91,6 @@ def main() -> None:
             install_and_verify(workspace / f"{agent}-setup", agent, ("sdlc-setup",), environment)
             install_and_verify(workspace / f"{agent}-planner", agent, ("sdlc-plan",), environment)
             install_and_verify(workspace / f"{agent}-dot", agent, ("remote-dot-handoff",), environment)
-            install_and_verify(workspace / f"{agent}-audit", agent, ("plan-audit",), environment)
             install_and_verify(workspace / f"{agent}-verify", agent, ("sdlc-verify",), environment)
             install_and_verify(workspace / f"{agent}-pr", agent, ("pr-review-loop",), environment)
             install_and_verify(workspace / f"{agent}-roast", agent, ("roast-me",), environment)

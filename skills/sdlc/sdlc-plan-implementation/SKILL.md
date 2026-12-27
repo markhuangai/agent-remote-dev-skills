@@ -1,6 +1,6 @@
 ---
 name: sdlc-plan-implementation
-description: Deliver a plan through a GitHub PR ready for human review. Require explicit user approval of the exact plan and delivery scope before implementation. Requires plan-audit, sdlc-verify and pr-review-loop.
+description: Deliver a plan through a GitHub PR ready for human review. Require explicit user approval of the exact plan and delivery scope before implementation. Requires sdlc-verify and pr-review-loop.
 license: Apache-2.0
 ---
 
@@ -43,8 +43,8 @@ and resumptions. Honor later restrictions. Pause delivery for a new approval
 if the plan or scope changes materially.
 
 Reuse that approval for covered branching, edits, staging, commits, normal
-pushes, PR creation, review fixes and necessary inline replies and resolutions.
-Do not ask again for covered actions.
+pushes, PR creation, necessary in-scope fixes, PR replies and thread resolutions.
+Do not ask again for covered actions. Leave optional changes to the user.
 
 Delivery does not authorize merging, deployment, force-pushing, rewriting
 published history, changing repository settings or credentials, reassigning
@@ -96,10 +96,11 @@ missing facts directly. Do not require a particular template or planning mode.
 - **Workspace.** Verify repository, remote, authorization to publish, branch,
   HEAD, worktrees and unrelated changes. Honor the agreed work branch and PR
   base. Otherwise use the declared base or remotely verified default branch.
-- **Capabilities.** Locate `plan-audit`, `sdlc-verify` and `pr-review-loop`
-  through host discovery, including explicit-only skills. Confirm the user's
-  selected auditor is available. Check independent sessions, Git, authenticated
-  GitHub CLI, Python 3.12+, required test tools, access and permissions.
+- **Capabilities.** Locate `sdlc-verify` and `pr-review-loop` through host
+  discovery, including explicit-only skills. Confirm availability of two
+  independent reviewers, any user-selected auditor and a separate findings
+  assessor. Check Git, authenticated GitHub CLI, Python 3.12+, required
+  test tools, access and permissions.
 - **Validation.** Confirm exact commands, directories, jobs, reviewers and
   required evidence against applicable instructions, test scripts, workflow
   triggers, branch protection and rulesets. Respect local testing restrictions.
@@ -148,39 +149,30 @@ product code, tests and other work, including new files. Keep this baseline
 and a short history of each failed outcome, its cause and attempted fixes
 across revisions, handoffs and resumptions. Keep that history with the caller.
 
-Apply the [decision guide](references/review-fixes.md) to review, QA and CI
-findings **before changing code or tests**. A blocker can prevent publication
-without authorizing a fix.
+For every nonempty batch of review, QA or CI findings, use the installed
+`pr-review-loop` skill's `references/assess-findings.md` **before changing
+code or tests**. Before publication use only this assessment procedure.
+It needs no PR. Supply the brief, plan, current revision, complete batch,
+user decisions and fix history to one independent read-only assessor.
+Require its evidence for every finding. Never assess your own work in its
+place or let a reviewer authorize a fix.
 
-- Make the smallest authorized first correction for a confirmed failure.
-  Prefer narrowing the patch if that restores the required behavior.
-- Report unrelated issues separately. Get explicit user approval before
-  including them or changing behavior beyond the approved scope.
-- Pause before fixing the same failure or cause again, or repairing a
-  regression from a previous fix. Show what failed, what grew and the
-  smallest safe alternative.
-  Ask the user how to proceed and wait before another edit or review cycle.
-  This applies even when the test, reviewer or commit changes.
+Automatically make the smallest confirmed, necessary, authorized first
+correction within scope. Group the remaining choices for the user with
+evidence and recommendations. Wait before optional edits. For new scope,
+repeated failures or causes, or a regression from a previous fix, show the
+failure, cumulative growth and a narrower remedy. Wait for the user's
+decision before another edit or review covering that issue. A blocker can
+prevent publication without authorizing a fix.
 
 ## Review and test every revision
 
-Use two independent read-only reviewers without inherited delivery history.
-By default, start fresh sessions each round and let the active CLI choose
-models. If the user selected a custom `plan-audit`, follow that skill's launcher,
-model and re-audit instructions. Only the auditor may resume its own session
-when required for the same plan and base. Always start `sdlc-verify` fresh.
-
-Use the same checkout, base SHA, branch, HEAD, full change, pre-existing
-baseline and restrictions for both. Supply inputs through each skill's
-documented interface. Never pass one reviewer's findings to the other.
-Require a complete review even when the auditor resumes a session.
-
-1. Invoke `plan-audit` with the plan verbatim and its planned tests. Require
-   `conformant` with evidence for every implementation criterion and planned test.
-2. Invoke `sdlc-verify` with the original brief, approved scope decisions and
-   repository findings, including validation assignments. Require `verified`
-   with evidence for each requested outcome and the quality of the affected code.
-3. Run the assigned local checks and record commands, results and tested source.
+Invoke `sdlc-verify` once per revision. Its two independent reviewers must
+inspect the same complete change. Supply the exact plan and planned tests
+for `conformant`, and the original brief, approved decisions, repository
+findings and validation assignments for `verified`. Require evidence for
+both verdicts. Keep the findings assessor separate from both reviewers.
+Run the assigned local checks and record commands, results and tested source.
 
 ## Run the agreed QA
 
@@ -202,7 +194,7 @@ reviewers separate from this work.
    expected and actual results, impact and redacted diagnostics with the
    task. Link the build and run to the relevant requests or traces.
 4. **Follow up.** Reproduce findings. Separate setup problems and suggestions
-   from required product fixes. Give the implementer the evidence. After a
+   from product defects. Assess the batch before assigning fixes. After a
    fix, reset test state and repeat the task on the corrected build with a
    fresh operator when applicable. Link the rerun to the finding.
 
