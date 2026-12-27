@@ -37,9 +37,13 @@ def resource_errors(document: Path, boundary: Path) -> list[str]:
     return errors
 
 
+def skill_entries(root: Path) -> list[Path]:
+    return sorted((root / "skills").rglob("SKILL.md"))
+
+
 def validate(root: Path) -> list[str]:
     errors = []
-    skills = sorted((root / "skills").glob("*/SKILL.md"))
+    skills = skill_entries(root)
     if not skills:
         return [f"{root}: no skills discovered"]
     names = set()
@@ -91,7 +95,7 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Validated {len(list((ROOT / 'skills').glob('*/SKILL.md')))} skills and their resource links.")
+    print(f"Validated {len(skill_entries(ROOT))} skills and their resource links.")
     return 0
 
 

@@ -1,6 +1,8 @@
 # Contributing
 
-Each skill lives in `skills/<name>/` and can be installed separately.
+Each skill lives in `skills/<category>/<name>/` and can be installed separately.
+Use `sdlc` for development workflows and `meme` for humor. Keep skill names
+unique across categories because the installer uses the name alone.
 
 - Write a short `README.md` for people. Show when to use the skill, a realistic
   request, what it needs and what the user should expect.
@@ -20,14 +22,15 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python scripts/validate_skills.py
 .venv/bin/python -m unittest discover -s scripts -p 'test_*.py'
-.venv/bin/python -m unittest discover -s skills/pr-review-loop/scripts -p 'test_*.py'
+.venv/bin/python -m unittest discover -s skills/sdlc/pr-review-loop/scripts -p 'test_*.py'
 .venv/bin/python scripts/smoke_install.py
 ```
 
 The [validation workflow](.github/workflows/validate-skills.yml) runs the same
 checks. The smoke test uses `skills@1.8.1` to install the catalog, individual
-skills and the delivery set into temporary Codex, Claude Code and OpenCode
-projects. It checks the installed files against the originals.
+skills, a selection from both categories and the delivery set into temporary
+Codex, Claude Code and OpenCode projects. It checks the installed files
+against the originals.
 
 The planner uses `disable-model-invocation` for Claude Code and OpenCode v2.
 The generic `skill-creator` quick validator rejects this field. Use the

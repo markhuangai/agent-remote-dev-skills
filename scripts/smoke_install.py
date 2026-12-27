@@ -13,16 +13,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DELIVERY = ("sdlc-plan-implementation", "plan-audit", "sdlc-verify", "pr-review-loop")
-SKILLS = ("sdlc-setup", "sdlc-plan", "remote-dot-handoff", *DELIVERY)
+SKILLS = ("sdlc-setup", "sdlc-plan", "remote-dot-handoff", *DELIVERY, "roast-me")
 AGENT_PATHS = {"codex": ".agents/skills", "claude-code": ".claude/skills", "opencode": ".agents/skills"}
 
 
 def install_and_verify(
-    project: Path, agent: str, expected_skills: tuple[str, ...], environment: dict[str, str], *, full_catalog: bool = False
+    project: Path, agent: str, expected_skills: tuple[str, ...], environment: dict[str, str],
+    *, full_catalog: bool = False, action: str = "add"
 ) -> None:
     project.mkdir()
     selectors = ("*",) if full_catalog else expected_skills
-    command = ["npx", "--yes", "skills@1.8.1", "add", str(ROOT), "--agent", agent,
+    command = ["npx", "--yes", "skills@1.8.1", action, str(ROOT), "--agent", agent,
                "--copy", "--yes", "--skill", *selectors]
     result = subprocess.run(command, cwd=project, env=environment, text=True,
                             capture_output=True, check=True, timeout=180)
@@ -34,7 +35,10 @@ def install_and_verify(
             f"installer output: {result.stdout}"
         )
     for name in expected_skills:
-        source = ROOT / "skills" / name
+        entries = list((ROOT / "skills").glob(f"*/{name}/SKILL.md"))
+        if len(entries) != 1:
+            raise RuntimeError(f"Expected one source for {name} across categories, found {entries}")
+        source = entries[0].parent
         for resource in source.rglob("*"):
             if not resource.is_file() or "__pycache__" in resource.parts:
                 continue
@@ -63,6 +67,9 @@ def main() -> None:
             install_and_verify(workspace / f"{agent}-audit", agent, ("plan-audit",), environment)
             install_and_verify(workspace / f"{agent}-verify", agent, ("sdlc-verify",), environment)
             install_and_verify(workspace / f"{agent}-pr", agent, ("pr-review-loop",), environment)
+            install_and_verify(workspace / f"{agent}-roast", agent, ("roast-me",), environment)
+            install_and_verify(workspace / f"{agent}-mixed", agent, ("sdlc-plan", "roast-me"),
+                               environment, action="install")
             install_and_verify(workspace / f"{agent}-delivery", agent, DELIVERY, environment)
 
 

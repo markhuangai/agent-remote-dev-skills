@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roast Me"
+  short_description: "Get a savage roast grounded in your actual chats"
+  default_prompt: "Use $roast-me to roast me mercilessly in the language of our conversation, with plenty of slang and swearing. Stick to what you actually know about me."
