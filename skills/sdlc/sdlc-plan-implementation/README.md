@@ -37,8 +37,9 @@ Stop for human review.
 ```
 
 The agent stays read-only until you approve the exact revision and actions.
-That approval carries through follow-up fixes within scope. A material change
-to the plan or scope comes back to you.
+It can then make a first correction within scope. If that fix fails to solve
+the problem or causes another regression, the agent pauses and asks you to
+choose how to proceed. Unrelated fixes need your explicit approval.
 
 ## What happens next
 
@@ -46,13 +47,16 @@ to the plan or scope comes back to you.
 flowchart TD
     A[Check approval, repository and tools] --> B[Implement or fix]
     B --> C[Check the change against the plan and the original request]
-    C -->|Required fix| B
+    C -->|Blocker| H{Authorized first correction?}
     C -->|Both pass| D[Run local tests and agreed pre-PR QA]
-    D -->|Required fix| B
+    D -->|Blocker| H
     D -->|Pass| E[Open or update the PR]
     E --> F[Verify CI, PR-stage QA and feedback on this commit]
-    F -->|Required fix| B
+    F -->|Blocker| H
     F -->|Pass| G[Hand off for human review]
+    H -->|Yes| B
+    H -->|No| I[Pause and ask you]
+    I -->|You authorize a remedy| B
 ```
 
 `plan-audit` checks the exact plan. A separate `sdlc-verify` reviewer

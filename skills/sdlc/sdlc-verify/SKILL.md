@@ -40,8 +40,10 @@ delegate, run tests, edit files or mutate Git or external state.
    against project conventions and supported environments.
 2. For a claimed regression, show how a supported input, operation or failure
    reaches the changed decision, defeats existing safeguards and causes material
-   harm. Check against the base. An injected state alone proves only what
-   follows it. Honor explicit recovery guarantees and rare reachable failures.
+   harm. Check against the base. Identify the approved behavior at risk and
+   whether narrowing the change would preserve it. An injected state alone
+   proves only what follows it. Honor explicit recovery guarantees and rare
+   reachable failures.
 3. Credit existing checks that exercise the real path. For a coverage gap,
    name the required assertion or distinct material failure they would miss.
    Inspect test logic separately from evidence of execution.
@@ -55,9 +57,13 @@ file and line evidence, and minimum outcome needed at the existing owner.
 
 - **Required** — a missing obligation or a material defect introduced or
   worsened by the change. Return `changes_required` for settled in-scope fixes.
+  State the minimum outcome. The caller checks authorization and prior fixes
+  before editing.
+- **Unrelated** — report separately any confirmed pre-existing issue outside
+  scope that the patch did not worsen. It adds no fix or test requirement.
+  A failing mandatory check still blocks delivery.
 - **Advisory** — show a concrete, limited impact and why it can wait.
-- **Rejected** — omit speculative extensions, disproved claims, unrelated
-  pre-existing issues and preferences.
+- **Rejected** — omit speculative extensions, disproved claims and preferences.
 - **Unresolved** — return `blocked` for an incomplete review, unclear scope,
   a remedy that needs a user decision or missing evidence for a credible
   material risk. Name the missing fact or decision.

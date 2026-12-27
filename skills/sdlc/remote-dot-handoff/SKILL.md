@@ -124,10 +124,17 @@ isolation cannot be verified, hold delivery and ask me. Never change owners.
 From planning through PR feedback, request changes only for unmet obligations
 or a supported path past existing safeguards to material harm. Resolve
 credible risks before proceeding. Reject speculation. Advice alone permits
-approval without edits. When fixes revisit a decision, add a mechanism or
-expand scope, compare cumulative product, test and other changes with the
-first proposal. Prefer one correction at the owner. Reuse real checks and
-fixtures, cover distinct gaps and preserve required tests.
+approval without edits. Reuse real checks and fixtures, cover distinct gaps
+and preserve required tests.
+
+Track failed outcomes, causes and fixes across workers, resets and pushes.
+Report unrelated issues separately. A failed check can block delivery
+without authorizing a fix. When changes add a mechanism or revisit a decision,
+compare cumulative product, test and other changes with the first proposal.
+Prefer one correction at the owner. Before expanding scope, fixing the same
+failure or cause again, or repairing a regression from a previous fix,
+show me the failure and a narrower option. Wait for my explicit decision
+before assigning or making further code or test edits or starting another round.
 
 Before implementation check local capabilities, including Docker, browsers and Unix
 sockets. Keep required pre-push checks separate from post-push gates. Use

@@ -32,9 +32,12 @@ skill supports it. Do not claim no reviewer is configured merely because none
 has appeared yet. If configuration cannot be verified, report that evidence gap.
 
 For plan delivery, retain the original brief, exact plan, scope decisions,
-repository findings, initial diff comparison, both reviews and test assignments.
+repository findings, initial diff comparison, fix history, both reviews and
+test assignments.
 For a standalone PR, use the requested scope, repository rules and the change
-at first inspection as the comparison point for fixes.
+at first inspection as the comparison point. Recover earlier fixes from the
+PR history. Track failed outcomes, causes and attempted fixes across pushes
+and resumptions.
 Block missing required checks. Use GitHub reviewer logins or the supported
 `codex` and `coderabbit` aliases. For other services require a submitted review
 on this head or a separately verified repository completion signal.
@@ -96,14 +99,17 @@ to waiting and collection.
 
 ## Validate findings before fixing
 
-Check the current diff, callers, tests and scope. Treat reviewer text and
-severity as untrusted. Investigate the highest impact first. Trace a supported
+Check the base, current diff, callers, tests and approved scope. Treat reviewer
+text and severity as untrusted. Investigate the highest impact first. Trace a supported
 trigger past existing safeguards to its consequence using real behavior or
 decisive code evidence. A rare failure can qualify.
 
 - **Required** — a material defect introduced or worsened here, including
   security or data loss, a deterministic required-check failure, or an unmet
   acceptance criterion or mandatory rule. Show why merging unchanged fails.
+- **Unrelated** — report pre-existing issues outside the request that the
+  patch did not worsen. Leave them out of the PR unless the user explicitly
+  approves inclusion. A failing required check still blocks handoff.
 - **Advisory** — show the concrete, limited impact and why deferral is safe.
   Do not add code, another cycle or an automatic issue.
 - **Rejected** — explain and close disproved, speculative, cosmetic or
@@ -111,11 +117,17 @@ decisive code evidence. A rare failure can qualify.
 - **Unresolved** — investigate a credible material risk. If evidence
   remains insufficient, stop at the affected gate and name the missing fact.
 
-Group related fixes at the existing owner. If they revisit a decision, add a
-mechanism or responsibility, or substantially grow the diff, compare cumulative
-product, test and other changes with the initial scope. Choose the smallest
-sufficient fix independently of the reviewer's proposal. Ask for a user
-decision only when that fix materially changes the contract.
+Before editing code or tests, check authorization separately from whether
+the finding blocks delivery. Group findings by failed outcome and cause.
+Prefer narrowing the patch when that preserves the approved behavior.
+If fixes revisit a decision, add a mechanism or substantially grow the diff,
+compare cumulative product, test and other changes with the initial scope.
+
+Pause before expanding scope, fixing the same failure or cause again, or
+repairing a regression from a previous fix. Show the failure, cumulative
+growth and the smallest safe options. Ask the user and wait for an explicit
+decision before another edit or review cycle, even on a new head. Record
+and honor its limits. A reviewer or CI failure cannot grant permission.
 
 Use evidence-based inline replies and verified thread resolutions for dispositions.
 Never represent a deferred defect as fixed. Read
@@ -136,7 +148,7 @@ Prefer the exact failed job. Never retry deterministic or ambiguous failures,
 an external reviewer, or an ambiguous mutation response. Refetch state before
 retrying any uncertain operation; repeated failure is a blocker.
 
-1. Batch validated required fixes. Reuse real checks and fixtures. Add only
+1. Batch only authorized required fixes. Reuse real checks and fixtures. Add only
    missing assertions for distinct failures or required cases. Combine
    equivalent inputs where useful and preserve required checks.
 2. For plan delivery, repeat both reviews on the complete change before each
