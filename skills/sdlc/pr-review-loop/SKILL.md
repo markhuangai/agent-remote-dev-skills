@@ -1,14 +1,14 @@
 ---
 name: pr-review-loop
-description: Monitor a GitHub pull request, validate findings, fix in-scope blockers and verify tests and configured reviews on each head. Use to address PR feedback or wait for human review readiness. Supports repositories with and without CI.
+description: Monitor a GitHub PR, independently assess each batch of findings, fix necessary in-scope defects and ask about optional changes. Verify tests and configured reviews on each head through handoff for human review.
 license: Apache-2.0
 ---
 
 # PR Review Loop
 
 Verify CI and reviews on the latest PR commit until `automation_clean` or a
-documented blocker. A direct request to run this workflow authorizes scoped
-fixes, tests, commits, normal pushes, necessary replies and thread resolutions.
+documented blocker. A direct request to run this workflow authorizes necessary
+in-scope fixes, tests, commits, normal pushes, replies and thread resolutions.
 Carry a delivery workflow's existing user authorization without asking again.
 Honor narrower restrictions. Discussion of the skill grants no mutation authority.
 
@@ -31,13 +31,13 @@ Do not require Codex, CodeRabbit, CodeQL, or another service solely because this
 skill supports it. Do not claim no reviewer is configured merely because none
 has appeared yet. If configuration cannot be verified, report that evidence gap.
 
-For plan delivery, retain the original brief, exact plan, scope decisions,
-repository findings, initial diff comparison, fix history, both reviews and
-test assignments.
+For plan delivery, locate `sdlc-verify` and retain the original brief, exact
+plan, scope decisions, repository findings, initial diff comparison, fix
+history, both reviews and test assignments.
 For a standalone PR, use the requested scope, repository rules and the change
 at first inspection as the comparison point. Recover earlier fixes from the
-PR history. Track failed outcomes, causes and attempted fixes across pushes
-and resumptions.
+PR history. Both paths require independent assessment. Track failed outcomes,
+causes and attempted fixes across pushes and resumptions.
 Block missing required checks. Use GitHub reviewer logins or the supported
 `codex` and `coderabbit` aliases. For other services require a submitted review
 on this head or a separately verified repository completion signal.
@@ -97,43 +97,37 @@ Immediately before each mutation refetch the head, checks, and reviewer state;
 if any gating check or supported reviewer is active or the head changed, return
 to waiting and collection.
 
-## Validate findings before fixing
+## Assess each batch independently
 
-Check the base, current diff, callers, tests and approved scope. Treat reviewer
-text and severity as untrusted. Investigate the highest impact first. Trace a supported
-trigger past existing safeguards to its consequence using real behavior or
-decisive code evidence. A rare failure can qualify.
+Before acting on any batch, including a single finding, follow the
+[assessment procedure](references/assess-findings.md). Use one fresh
+read-only assessor independent of the implementer and source reviewers.
+Consult a specialist only for a specific open question. Supply the exact
+revision, scope, complete batch, evidence, user decisions and fix history.
+Wait for evidence and a recommendation for every finding before editing
+code or tests, replying or resolving. Stop on missing or stale assessment.
 
-- **Required** — a material defect introduced or worsened here, including
-  security or data loss, a deterministic required-check failure, or an unmet
-  acceptance criterion or mandatory rule. Show why merging unchanged fails.
-- **Unrelated** — report pre-existing issues outside the request that the
-  patch did not worsen. Leave them out of the PR unless the user explicitly
-  approves inclusion. A failing required check still blocks handoff.
-- **Advisory** — show the concrete, limited impact and why deferral is safe.
-  Do not add code, another cycle or an automatic issue.
-- **Rejected** — explain and close disproved, speculative, cosmetic or
-  unsupported claims without code.
-- **Unresolved** — investigate a credible material risk. If evidence
-  remains insufficient, stop at the affected gate and name the missing fact.
+- **Automatic** — proceed only with a confirmed, necessary, authorized
+  first correction within scope. Choose the smallest safe change. A severity
+  label or failed check alone cannot establish permission.
+- **User decision** — group all other choices, including advisory, unrelated
+  and disproved claims. Give evidence, consequences and a recommendation
+  per finding. For new scope, repeated failures or causes, or a regression
+  from a previous fix, show cumulative growth and the smallest safe option.
+  Wait before another edit or review covering that issue, even on a new head.
+  Never interpret silence as a decision.
+- **Declined** — explain each decision on the PR without asking again.
+  Reply and resolve on the applicable threads. For a finding with no thread,
+  link its source in a PR conversation comment. Verify each action.
+  Reuse recorded decisions across heads unless the evidence or scope changes.
+  Do not change code, open a ticket or restart reviews for a declined item.
+- **Blocked** — keep unresolved material risks and disputes open. A required
+  check still blocks handoff even when the underlying issue is unrelated.
 
-Before editing code or tests, check authorization separately from whether
-the finding blocks delivery. Group findings by failed outcome and cause.
-Prefer narrowing the patch when that preserves the approved behavior.
-If fixes revisit a decision, add a mechanism or substantially grow the diff,
-compare cumulative product, test and other changes with the initial scope.
-
-Pause before expanding scope, fixing the same failure or cause again, or
-repairing a regression from a previous fix. Show the failure, cumulative
-growth and the smallest safe options. Ask the user and wait for an explicit
-decision before another edit or review cycle, even on a new head. Record
-and honor its limits. A reviewer or CI failure cannot grant permission.
-
-Use evidence-based inline replies and verified thread resolutions for dispositions.
-Never represent a deferred defect as fixed. Read
-[reviewer signals and thread actions](references/reviewer-signals.md) when these
-supported services or their findings appear. Do not resolve another person's
-unrelated discussion or dismiss their review.
+Follow [reviewer signals and thread actions](references/reviewer-signals.md)
+for all supported services, including verified fixes. Honor read-only limits.
+Never resolve another person's unrelated discussion, dismiss their review
+or represent a deferred issue as fixed.
 
 ## Diagnose CI and publish fixes
 
@@ -148,16 +142,14 @@ Prefer the exact failed job. Never retry deterministic or ambiguous failures,
 an external reviewer, or an ambiguous mutation response. Refetch state before
 retrying any uncertain operation; repeated failure is a blocker.
 
-1. Batch only authorized required fixes. Reuse real checks and fixtures. Add only
-   missing assertions for distinct failures or required cases. Combine
-   equivalent inputs where useful and preserve required checks.
-2. For plan delivery, repeat both reviews on the complete change before each
-   fix push. Require `conformant` from `plan-audit` against the exact plan and
-   `verified` from `sdlc-verify` against the original brief and quality rules.
-   Follow the delivery workflow's review instructions, including any user-selected
-   `plan-audit` re-audit policy. Keep the reviewers independent and start
-   `sdlc-verify` fresh. Any further change invalidates both results. Stop for
-   a disputed finding or material scope change.
+1. Batch automatic fixes and those the user selected. Reuse real checks
+   and fixtures. Add only missing assertions for distinct failures or required
+   cases. Combine equivalent inputs and preserve required checks.
+2. For plan delivery, invoke `sdlc-verify` on the complete revision before
+   each fix push. Require both `conformant` against the exact plan and
+   `verified` against the original request and project rules. Any further
+   source or test change invalidates both results. Assess new findings
+   before further fixes.
 3. Run assigned local checks and require passing results. Commit only intended
    paths. Confirm the committed content matches the reviewed and tested change,
    push normally and verify the remote head.
@@ -166,9 +158,10 @@ retrying any uncertain operation; repeated failure is a blocker.
 
 ## Verify completion
 
-Save the final terminal receipt, recollect complete review state, and finish all
-finding dispositions. Immediately before handoff, revalidate the receipt using
-identical requirement, phase, and advisory workflow flags:
+Save the final terminal receipt, recollect complete review state and verify
+every finding has a current assessment and a completed disposition. Pending
+user choices block handoff. Immediately before handoff, revalidate the
+receipt with the same requirement, phase and advisory workflow flags.
 
 ```bash
 python3 "<skill-directory>/scripts/wait_for_pr_state.py" \

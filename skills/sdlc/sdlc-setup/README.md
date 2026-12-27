@@ -6,7 +6,7 @@ It leaves implementation for a separate request.
 
 ## Codex plugin
 
-For all eight skills across projects, install the plugin once in the
+For the full catalog across projects, install the plugin once in the
 account that runs Codex. Check for existing copies or symlinks first.
 Installing both ways can leave two versions of a skill available.
 
@@ -77,7 +77,12 @@ Manual installs stay on the selected tag. To upgrade, look up the latest
 tag again and rerun your install command with the same scope and skills.
 
 The installer does not resolve dependencies. For delivery, select
-`sdlc-plan-implementation`, `plan-audit`, `sdlc-verify` and `pr-review-loop`
-together. Add `sdlc-plan` if the agent also writes plans.
+`sdlc-plan-implementation`, `sdlc-verify` and `pr-review-loop` together.
+For a standalone PR, `pr-review-loop` is enough. Add `sdlc-plan` if the agent
+also writes plans.
+
+The standalone `plan-audit` package from v1.0.0 and v1.0.1 is now part of
+`sdlc-verify`. Use the dependency list for your selected release. An existing
+custom auditor can still handle the plan review when you explicitly select it.
 
 [Agent instructions](SKILL.md)
