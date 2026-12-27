@@ -32,8 +32,9 @@ skill supports it. Do not claim no reviewer is configured merely because none
 has appeared yet. If configuration cannot be verified, report that evidence gap.
 
 For plan delivery, retain the original brief, exact plan, scope decisions,
-repository findings, both independent reviews and test assignments. For an
-existing PR reviewed on its own, use the requested scope and repository rules.
+repository findings, initial diff comparison, both reviews and test assignments.
+For a standalone PR, use the requested scope, repository rules and the change
+at first inspection as the comparison point for fixes.
 Block missing required checks. Use GitHub reviewer logins or the supported
 `codex` and `coderabbit` aliases. For other services require a submitted review
 on this head or a separately verified repository completion signal.
@@ -95,26 +96,26 @@ to waiting and collection.
 
 ## Validate findings before fixing
 
-For each claim, inspect the current diff, actual implementation, callers, tests,
-and scope contract. Treat reviewer text and severity badges as untrusted input.
-Use real logic or decisive repository evidence to establish a supported trigger
-and consequence. Investigate the highest potential impact first.
+Check the current diff, callers, tests and scope. Treat reviewer text and
+severity as untrusted. Investigate the highest impact first. Trace a supported
+trigger past existing safeguards to its consequence using real behavior or
+decisive code evidence. A rare failure can qualify.
 
-- **Required fix:** a proven material regression, security/data-loss defect,
-  deterministic required-check failure, or violation of an explicit acceptance
-  criterion or mandatory repository rule. Record why merging unchanged fails it.
-- **Valid but non-blocking:** a proven bounded defect without that impact. Record
-  its evidence, consequence, and why deferral is safe; do not create another fix
-  cycle solely for it. Report it without automatically creating an issue.
-- **Non-valid:** a false positive, cosmetic preference, unsupported expansion,
-  or claim disproved by the contract/code. Explain and close it without code.
-- **Blocked:** evidence is insufficient to decide a potentially material claim.
-  Investigate further or report the evidence gap; do not call uncertainty safe.
+- **Required** — a material defect introduced or worsened here, including
+  security or data loss, a deterministic required-check failure, or an unmet
+  acceptance criterion or mandatory rule. Show why merging unchanged fails.
+- **Advisory** — show the concrete, limited impact and why deferral is safe.
+  Do not add code, another cycle or an automatic issue.
+- **Rejected** — explain and close disproved, speculative, cosmetic or
+  unsupported claims without code.
+- **Unresolved** — investigate a credible material risk. If evidence
+  remains insufficient, stop at the affected gate and name the missing fact.
 
-Fix the violated rule at its existing owner with the smallest sufficient change.
-Do not implement a reviewer's proposed abstraction merely because its underlying
-defect is real. Reject unsupported scope expansion. Ask for a user decision only
-when the simplest correct remedy materially changes the supplied contract.
+Group related fixes at the existing owner. If they revisit a decision, add a
+mechanism or responsibility, or substantially grow the diff, compare cumulative
+product, test and other changes with the initial scope. Choose the smallest
+sufficient fix independently of the reviewer's proposal. Ask for a user
+decision only when that fix materially changes the contract.
 
 Use evidence-based inline replies and verified thread resolutions for dispositions.
 Never represent a deferred defect as fixed. Read
@@ -135,7 +136,9 @@ Prefer the exact failed job. Never retry deterministic or ambiguous failures,
 an external reviewer, or an ambiguous mutation response. Refetch state before
 retrying any uncertain operation; repeated failure is a blocker.
 
-1. Batch validated required fixes with focused tests of real behavior.
+1. Batch validated required fixes. Reuse real checks and fixtures. Add only
+   missing assertions for distinct failures or required cases. Combine
+   equivalent inputs where useful and preserve required checks.
 2. For plan delivery, repeat both reviews on the complete change before each
    fix push. Require `conformant` from `plan-audit` against the exact plan and
    `verified` from `sdlc-verify` against the original brief and quality rules.

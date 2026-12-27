@@ -53,8 +53,10 @@ or conversation comment as an inline disposition. Refetch ambiguous responses
 before retrying. GitHub may create an empty `COMMENTED` record for an inline
 reply; thread membership, not that record alone, establishes what was posted.
 
-Use `Fixed in <SHA>:`, `Valid but non-blocking:`, `False positive:`,
-`Not actionable for this PR:`, or `Not validated:` with concrete evidence.
+Use the helper's reply prefixes with evidence. Use `Fixed in <SHA>:` for
+verified fixes and `Valid but non-blocking:` for advisory findings. For
+rejected claims use `False positive:`, `Not actionable for this PR:` or
+`Not validated:` as applicable. Keep unresolved material risks open.
 
 For Codex-rooted threads, use exactly one acting-account usefulness reaction:
 👍 for valid/fixed claims and 👎 for disproved or unsupported claims. Correct only

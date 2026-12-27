@@ -62,8 +62,10 @@ Use concrete repository evidence and exact plan criteria for each finding.
 Distinguish implementation requirements from later delivery steps. Record
 pending tests, publication and CI as later gates without certifying them.
 Illustrative snippets do not prohibit equivalent implementations. Exclude
-pre-existing behavior and unrelated work. Inspect test logic without executing
-it; test results are collected separately by the delivery workflow.
+pre-existing behavior, unrelated work and speculative extensions. Credit
+existing tests that exercise the planned criterion at the required layer.
+For a test gap, name the missing assigned check or assertion. Preserve
+explicitly required cases. Inspect logic without running tests.
 
 ## Return a receipt
 

@@ -137,15 +137,16 @@ overwrite unrelated work. If a requested worktree cannot be prepared, diagnose
 the failure rather than silently changing execution directories. Do not repair
 Git layout, identity, authentication, signing, remotes, or shared configuration.
 
-Make the smallest change that satisfies the plan, reusing verified project
-patterns. Add meaningful real-logic tests where the behavior or contract needs
-proof; do not add tests merely to mirror prose or a mechanical edit. Include the
-diagnostics required by the plan and repository without inventing a logging project.
+Make the smallest change that meets the plan and repository rules, including
+required diagnostics. Reuse working patterns, fixtures and real behavior checks.
+Add coverage for a required assertion or distinct failure existing tests miss.
 
-Check proposed safeguards against the requirements and a plausible failure.
-Separate the defect from the suggested fix. If fixes accumulate, revisit the
-cause and compare a simpler remedy before expanding scope. Return new choices
-to the user. A proven in-scope fix with a settled approach needs no new approval.
+Before the first review, note the candidate's scope and diff size for product
+code, tests and other work, including new files. Keep this comparison point
+across fixes. For review, QA and CI findings, use the
+[decision guide](references/review-fixes.md) before deciding whether to edit.
+Apply only required fixes. Return open choices to the user. A settled
+in-scope correction needs no new approval.
 
 ## Review and test every revision
 
@@ -187,10 +188,9 @@ reviewers separate from this work.
    expected and actual results, impact and redacted diagnostics with the
    task. Link the build and run to the relevant requests or traces.
 4. **Follow up.** Reproduce findings. Separate setup problems and suggestions
-   from product defects. Route confirmed in-scope defects to the implementer
-   with the evidence. After a fix, add regression coverage where feasible,
-   reset test state and repeat the task on the corrected build with a fresh
-   operator when applicable. Link the rerun to the finding.
+   from required product fixes. Give the implementer the evidence. After a
+   fix, reset test state and repeat the task on the corrected build with a
+   fresh operator when applicable. Link the rerun to the finding.
 
 Keep blocked runs unverified. If a required result is missing or fixes stall,
 stop at the affected gate with the evidence and next check. Report advisory
@@ -219,9 +219,9 @@ saved PR identity, head, base and body. Prefer a structured body or `--body-file
 for multiline content.
 
 Invoke `pr-review-loop` with the PR, brief, plan, repository findings, approval,
-both review results, checks required by handoff and local evidence tied to
-the published SHA. Keep advisory results and later release checks outside
-the loop's mandatory assignments.
+initial diff comparison, both reviews, checks due by handoff and local evidence
+tied to the published SHA. Keep advisory results and later release checks
+outside the loop's mandatory assignments.
 
 For this handoff, the rules in **Compare open choices** take precedence over
 the loop's standalone threshold for asking the user. Ask before acting on

@@ -56,8 +56,9 @@ Distinguish known absence from missing access when checking the target.
    Cite what applies, where the analogy fails and what remains unproven.
 3. **Validation.** Map each requested outcome to an acceptance criterion,
    affected path, exact command or job, working directory, prerequisites,
-   stage and evidence of success. What could still be wrong if every check
-   passed? Propose a way to detect each material failure the checks would miss.
+   stage and evidence of success. Credit tests that exercise the real path.
+   Propose new assertions only for missing obligations or distinct material
+   failures. Reuse fixtures and combine equivalent cases where practical.
 4. **PR automation.** Inspect workflows, path and branch filters, applicable
    branch protection, rulesets and reviewer policy. Separate what runs,
    what delivery requires and what the host enforces for merge. Cite the
@@ -92,7 +93,13 @@ work. Continue independent discovery.
 
 Choose specialists from the affected components and their interactions. Give
 even a single-field change a specialist. Assign concrete questions about the
-design, failure modes, tradeoffs and acceptance checks. Require evidence.
+design, failure modes, tradeoffs and acceptance checks. Specialists and
+critics apply the same standard.
+
+- Require evidence of an unmet obligation or a supported path to material
+  harm. Show why safeguards fail, even for rare triggers. Reject speculation.
+- Advice can accompany approval. Investigate credible unresolved risks
+  before sign-off.
 
 Use the active CLI's native read-only subagents and let the host select models.
 Use an alternative only through an explicit user customization.
@@ -192,9 +199,9 @@ Include the following instructions in the plan for authorized delivery.
    setup failures, product defects and usability suggestions. A blocked run
    stays unverified. Keep findings with the ticket. Filing external issues
    requires separate authorization.
-2. Route proven in-scope failures directly to the implementer. Fix the cause
-   and add a focused regression check where feasible. Return new scope or
-   trade-offs to the user before adding work.
+2. Route required in-scope fixes to the implementer with evidence. Verify
+   the cause with existing or focused regression coverage. Return new scope
+   or trade-offs to the user before adding work.
 3. Repeat required reviews and tests on the corrected revision. Reset the
    test state and repeat the failed task with a fresh agent when applicable.
    Link the result to the original finding. Advance only when required checks
@@ -223,14 +230,13 @@ the whole set together.
 After drafting, launch at least one fresh critic who did not help write it.
 Provide the original brief, comparison, full draft and repository access under
 the same isolation rules. Keep rejected options outside the work to implement.
-Ask the critic to challenge the ranking, identify missed requirements and
-check whether tests catch likely failures. For each proposed safeguard,
-require a supported trigger, consequence and evidence. Separate a real
-defect from the proposed fix. If review expands the change, compare the
-original and revised scope, separating product code, tests and other work.
-Offer a smaller remedy and show the risk of deferral. Preserve required
-checks and leave speculative work out. Include this rule in the plan for
-later review rounds so that new scope returns to the user.
+Ask the critic to challenge the ranking, requirements and test coverage.
+Group related objections by cause. When reviews revisit one decision, add
+a mechanism or expand the work, compare the cumulative proposal with the
+original scope for product code, tests and other work. Show the risk of
+deferral and compare a smaller remedy at the existing owner.
+Carry the governing requirements, exclusions and review standard into the
+plan so later rounds preserve required checks and return new scope to the user.
 
 For new assumptions, return to the user before revising the affected work.
 Revise with affected specialists and bring in missing expertise as needed.
@@ -243,6 +249,9 @@ Send the same complete revision and label to every participating specialist
 and critic. Record each session's explicit agreement or evidenced objection.
 Resolve, revise and repeat. Every edit, including a human revision, invalidates
 earlier sign-offs. Silence and failed calls leave reviews open.
+On unchanged text, recheck a disputed objection with the affected role
+when evidence addresses it. Require explicit agreement. Never repeat an
+unchanged review just to get a different verdict.
 
 Mark **Final** only with unanimous agreement on that text and every choice
 traced to the user's answer or a verified requirement. If a decision,
