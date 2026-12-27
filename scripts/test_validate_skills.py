@@ -12,7 +12,7 @@ class ValidateSkillsTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.skill = self.root / "skills" / "sample"
+        self.skill = self.root / "skills" / "sdlc" / "sample"
         self.skill.mkdir(parents=True)
         self.entry = self.skill / "SKILL.md"
         self.entry.write_text("---\nname: sample\ndescription: Sample capability\n---\n# Sample\n", encoding="utf-8")
@@ -37,8 +37,14 @@ class ValidateSkillsTest(unittest.TestCase):
         self.entry.write_text("---\nname: other\ndescription: Sample capability\n---\n", encoding="utf-8")
         self.assertIn("name differs from directory", "\n".join(validate(self.root)))
 
+    def test_duplicate_name_across_categories_fails(self):
+        other = self.root / "skills" / "meme" / self.skill.name
+        other.mkdir(parents=True)
+        (other / "SKILL.md").write_bytes(self.entry.read_bytes())
+        self.assertIn("duplicate name", "\n".join(validate(self.root)))
+
     def test_default_prompt_matches_complete_skill_name(self):
-        planner = self.root / "skills" / "sdlc-plan"
+        planner = self.root / "skills" / "sdlc" / "sdlc-plan"
         interface = planner / "agents" / "openai.yaml"
         interface.parent.mkdir(parents=True)
         (planner / "SKILL.md").write_text(
