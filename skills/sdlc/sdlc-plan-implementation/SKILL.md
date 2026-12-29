@@ -51,12 +51,25 @@ published history, changing repository settings or credentials, reassigning
 issues, or creating follow-up issues. Additional destructive operations require
 explicit direct user permission.
 
+## Preserve approved decisions
+
+Match each result to the agreed criteria. Report the evidence and continue
+with the corresponding authorized action without asking for confirmation.
+Honor explicit stops and required reviews, checks and findings assessments.
+If approval covers only an investigation, stop after reporting its results.
+
+Keep settled decisions unless the user reopens them or new evidence changes
+their basis. If a result falls outside the agreed conditions, pause the
+affected work and explain what changed and which decision it affects.
+If only permission is missing for an agreed action, ask directly for that
+permission. Reserve option comparisons for genuinely open choices.
+
 ## Compare open choices
 
 Check the brief, ticket discussion, prior decisions, implementation comments,
-affected code, callers and tests. Reuse decisions and comparisons while their
-evidence holds. Proceed independently on routine work only when the evidence
-settles it within the approved scope.
+affected code, callers and tests. Reuse comparisons while their evidence
+holds. Proceed independently on routine work only when the evidence settles
+it within the approved scope.
 
 If evidence is missing, ambiguous or conflicting, ask even for a minor choice.
 State what you checked and what depends on the answer. Ask directly for

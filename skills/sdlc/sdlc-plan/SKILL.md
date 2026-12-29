@@ -84,6 +84,14 @@ If evidence is missing, ambiguous or contradictory, ask even about a minor
 point. State what you checked and what depends on the answer. Ask directly
 for missing facts or permission. Compare options only for genuine choices.
 
+Gather evidence during read-only discovery whenever possible. If a design
+or scope choice depends on a measurement available only during delivery,
+agree with the user on the criteria and action for each outcome. For example,
+reuse the CSV parser if it fits the worker's memory limit. Stop for a design
+decision if it exceeds the limit or the measurement is inconclusive.
+Only add a pause for human input when you can name the decision or permission
+that requires it and explain why it must wait.
+
 Include assumptions from specialists and critics. Group related independent
 questions and defer dependent ones until the answers are known. Record each
 explicit answer and its scope with the brief before drafting the affected
@@ -259,9 +267,14 @@ when evidence addresses it. Require explicit agreement. Never repeat an
 unchanged review just to get a different verdict.
 
 Mark **Final** only with unanimous agreement on that text and every choice
-traced to the user's answer or a verified requirement. If a decision,
-required review or objection remains open, return **Provisional** with the
-blocker and next action.
+traced to the user's answer or a verified requirement. A conditional choice
+is settled when the user has agreed to the criteria and resulting actions.
+If the user needs the results to choose a design or scope, label only the
+investigation **Final** once it meets these requirements. Keep the dependent
+implementation **Provisional**.
+
+For any open decision, required review or objection, mark the affected plan
+**Provisional** and give the blocker and next action.
 Never start delivery from a provisional plan.
 
 ## Offer a destination
@@ -289,9 +302,10 @@ uncertain success, reconcile existing results before retrying to avoid duplicate
 For planning alone, stop here. Publication grants no delivery authority.
 For multiple tickets, identify the one authorized for this PR and its dependencies.
 
-For delivery, request one direct human approval of the exact revision and
-scope, including branching, edits, commits, normal pushes, PR creation,
-review replies, resolutions and fixes. Approval of the design alone grants
-no publication rights. Once authorized, pass the original brief, exact plan
-with repository findings, sign-offs and approval limits directly to
-`sdlc-plan-implementation`. Honor host permissions throughout.
+For delivery, request one direct human approval of the exact final revision
+and scope. Include the conditional actions, branching, edits, commits, normal
+pushes, PR creation, review replies, resolutions and fixes that apply to that
+scope. Identify any actions requiring separate permission. Approval of the
+design alone grants no publication rights. Once authorized, pass the original
+brief, exact plan with repository findings, sign-offs and approval limits
+directly to `sdlc-plan-implementation`. Honor host permissions throughout.
