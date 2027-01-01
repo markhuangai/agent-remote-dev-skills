@@ -80,9 +80,10 @@ code, tests and applicable rules. Keep settled choices while their evidence
 holds. A default, model confidence or reviewer consensus cannot establish
 user intent.
 
-If evidence is missing, ambiguous or contradictory, ask even about a minor
-point. State what you checked and what depends on the answer. Ask directly
-for missing facts or permission. Compare options only for genuine choices.
+Resolve choices that affect the user's outcome, scope, risk or permissions
+with the user when the evidence leaves them open. Leave equivalent local
+implementation details to the implementer. Preserve any constraints the
+user has already set.
 
 Gather evidence during read-only discovery whenever possible. If a design
 or scope choice depends on a measurement available only during delivery,
@@ -92,10 +93,9 @@ decision if it exceeds the limit or the measurement is inconclusive.
 Only add a pause for human input when you can name the decision or permission
 that requires it and explain why it must wait.
 
-Include assumptions from specialists and critics. Group related independent
-questions and defer dependent ones until the answers are known. Record each
-explicit answer and its scope with the brief before drafting the affected
-work. Continue independent discovery.
+Apply the same criteria to assumptions from specialists and critics.
+Record each decision and its scope with the brief before drafting work
+that depends on it. Continue independent discovery.
 
 ## Give each field a specialist
 
@@ -118,15 +118,12 @@ assignment open.
 
 ## Compare approaches before recommending one
 
-For each open decision, including scope, testing and revisions, develop 3–4
-distinct, viable approaches using evidence and specialist findings. Include
-a simpler option or deferral when viable. If fewer qualify, explain why.
-Never invent alternatives. If none qualify, surface the conflicting constraints.
-If a required review is unavailable, label the comparison **Provisional**.
-
-Give each open choice its own compact ranked table, recommendation first.
-Use one row per option and a column for each applicable criterion. Include
-the concrete benefit and downside in each row. Ground judgments in evidence.
+For each genuine choice, including scope, testing and revisions, compare
+viable approaches against the same requirements and specialist findings.
+Consider a simpler approach, keeping the current behavior or deferring the
+change when viable. Never invent alternatives. If none qualify, identify
+the conflicting constraints. A missing required review leaves the
+comparison **Provisional**.
 
 - **Correctness.** Which requirements, invariants and failure cases does it
   cover? What test would expose a mistake?
@@ -137,12 +134,10 @@ the concrete benefit and downside in each row. Ground judgments in evidence.
 - **Scalability.** Identify the limiting resource or coupling as realistic
   workloads or consumers grow. Distinguish evidence from assumptions.
 
-Show when each option fits, known defects, complexity, cost and impact.
-For branching or multi-step changes, show **Before** and **After** in small
-Mermaid diagrams with labeled edges.
-Under **Risk**, challenge the leader with a concrete failure and mitigation.
-Cover at least two failure modes for high-impact changes. Explain why the
-recommendation beats the strongest viable alternative, then ask for a decision.
+Weigh each option's benefits, drawbacks, known defects, complexity, cost
+and impact. Justify the recommendation against the strongest viable
+alternative when one exists. Identify a concrete failure and mitigation,
+covering at least two distinct failures for high-impact changes.
 
 ## Plan reliability alongside features
 
@@ -243,7 +238,7 @@ the whole set together.
 After drafting, launch at least one fresh critic who did not help write it.
 Provide the original brief, comparison, full draft and repository access under
 the same isolation rules. Keep rejected options outside the work to implement.
-Ask the critic to challenge the ranking, requirements and test coverage.
+Ask the critic to challenge the recommendation, requirements and test coverage.
 Group related objections by cause. When reviews revisit one decision, add
 a mechanism or expand the work, compare the cumulative proposal with the
 original scope for product code, tests and other work. Show the risk of
@@ -251,8 +246,9 @@ deferral and compare a smaller remedy at the existing owner.
 Carry the governing requirements, exclusions and review standard into the
 plan so later rounds preserve required checks and return new scope to the user.
 
-For new assumptions, return to the user before revising the affected work.
-Revise with affected specialists and bring in missing expertise as needed.
+Recheck new assumptions against the evidence and resolve any resulting
+user decisions before revising the affected work. Revise with affected
+specialists and bring in missing expertise as needed.
 
 This interview method adapts Matt Pocock's workflow. [grill-me](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grill-me/SKILL.md) · [grilling](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/grilling/SKILL.md) · [Upstream MIT notice](THIRD_PARTY_NOTICES.md)
 
@@ -266,9 +262,9 @@ On unchanged text, recheck a disputed objection with the affected role
 when evidence addresses it. Require explicit agreement. Never repeat an
 unchanged review just to get a different verdict.
 
-Mark **Final** only with unanimous agreement on that text and every choice
-traced to the user's answer or a verified requirement. A conditional choice
-is settled when the user has agreed to the criteria and resulting actions.
+Mark **Final** only with unanimous agreement on that text and every plan
+decision traced to the user's answer or a verified requirement. A conditional
+choice is settled when the user has agreed to the criteria and resulting actions.
 If the user needs the results to choose a design or scope, label only the
 investigation **Final** once it meets these requirements. Keep the dependent
 implementation **Provisional**.
