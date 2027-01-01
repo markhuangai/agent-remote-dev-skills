@@ -70,6 +70,8 @@ check them against the checkout. A derived plan cannot replace the brief.
    changed code and tests. Catch omissions even when the plan missed them.
    Check correctness, failure handling, maintainability, security and privacy
    against project conventions and supported environments.
+   Do the existing owner, precedents and actual callers justify where the
+   change lives and any new abstraction?
 2. For a claimed regression, show how a supported input, operation or failure
    reaches the changed decision, defeats existing safeguards and causes material
    harm. Check against the base. Identify the approved behavior at risk and
