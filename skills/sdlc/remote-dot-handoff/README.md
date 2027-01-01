@@ -1,29 +1,41 @@
 # Hand a plan to Dot
 
-Use `remote-dot-handoff` to take a plan from a file or conversation into a
-new Dot session. The exporter writes one Markdown file. It leaves the source
-alone and never contacts Dot.
+Use `remote-dot-handoff` to take a plan from a file or conversation into
+Dot SDLC v3. Give it the source revision and a writable destination. It
+writes one self-contained Markdown file, defaulting to `dot-handoff.md`.
+It never edits the project, starts agents, contacts Dot or grants permission.
 
 ```text
-$remote-dot-handoff Export the CSV import plan we just discussed. Dot should finish planning only.
-$remote-dot-handoff Export plans/import.md to import-handoff.md with the existing approval limits.
+$remote-dot-handoff Export revision 3 of plans/import.md to import-handoff.md. Keep the existing approval limits and parser memory rule.
+$remote-dot-handoff Export our CSV import outline. We haven't chosen the files yet. Dot may finish planning only.
 ```
 
-Copy the entire file into Dot. The default filename is `dot-handoff.md`.
-The file includes the source revision, target repository and base, open
-questions, approval limits and checks to run.
+Copy the entire file into Dot. It carries the original request, plan,
+decisions, target repository, base and work branch, checks, evidence and
+approval limits. An **Incomplete source plan** lists the gaps. Native
+planners finish the file-level work and independent critics check the plan
+before implementation. Supplied diffs are preserved. You can start without one.
 
-## Who applies the changes?
+## What happens in Dot
 
-| Mode | When to use it | Who writes code |
-| --- | --- | --- |
-| v2 (default) | Start here, even if the plan has no patches yet. | Root Dot applies reviewed patches in an isolated worktree. Subagents have read-only access. |
-| v1 | Keep an approved v1 handoff, or explicitly choose v1 for a finished plan after verifying worker write access. | Native workers implement and test in separate worktrees. Root Dot coordinates. |
+Root Dot coordinates native subagents for planning, implementation, tests,
+QA, fixes and independent review. Each writer needs its own writable,
+isolated worktree. If a writer has read-only access or a reviewer cannot
+see a new file, Dot reports the blocker and holds that step. Work already
+in flight keeps its approved owner and limits. A conflict with v3 comes
+back to you before the handoff proceeds.
 
-A **not patch-ready** label means decisions, patches or reviews are still
-missing. Even a complete patch needs a check against the target base and
-approval for delivery. Existing approvals keep their original owner and limits.
+For example, suppose you approved reusing the CSV parser if peak memory
+on the agreed import is at most 256 MiB, with a stop for any other result.
+At 220 MiB, Dot reports the measurement and proceeds within that approval.
+At 280 MiB or with an inconclusive reading, it pauses the parser change.
+If you approved only the measurement, Dot reports it and stops either way.
 
-Both modes use native Dot agents within your spending limits. Dot usage may
-count against your quota. See the [model selection rules](SKILL.md#opening)
-and [checks before delivery](SKILL.md#checks-and-delivery-in-both-modes).
+Two reviewers inspect the same unpushed change. Only a batch with findings
+needs a separate assessor. Clean reviews still need passing required checks,
+including any review-gated CI/E2E for the exact PR head, before human review.
+
+Dot skips unavailable models in the [native priority order](SKILL.md#instructions-for-dot)
+and asks if none qualifies. Usage may count against your quota. Exact
+billing is uncertain. Approved repository CI and PR reviews give no
+permission to launch standalone Codex tasks.

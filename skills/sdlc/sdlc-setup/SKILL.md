@@ -24,7 +24,7 @@ planning and delivery rows. Setup itself has no runtime role.
 | Goal | Skills | Runtime needs |
 | --- | --- | --- |
 | Plan | `sdlc-plan` | Specialists and a fresh independent critic for a final plan |
-| Export a plan for Dot | `remote-dot-handoff` | An identified source plan for v2 or a finished plan for v1, and a writable destination |
+| Export a plan for Dot | `remote-dot-handoff` | An identified source plan, even if incomplete, and a writable destination |
 | Deliver a supplied plan through PR review | `sdlc-plan-implementation`, `sdlc-verify`, `pr-review-loop` | Both rows below and the target's test tools |
 | Verify plan conformance, outcomes and code quality | `sdlc-verify` | Git and two independent read-only reviewers |
 | Review an existing GitHub PR | `pr-review-loop` | Git, authenticated GitHub CLI, Python 3.12+ and one independent assessor per batch |

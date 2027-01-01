@@ -8,117 +8,106 @@ license: Apache-2.0
 
 Export only. Read the identified file or conversation revision. Otherwise use
 the latest unambiguous final plan. Ask if the source is missing or ambiguous.
-Never execute the plan, edit its source, launch agents or contact Dot.
+Write only the handoff. Never edit the source or target, execute the plan,
+apply patches, launch agents, contact Dot or grant permissions.
 
-## Select one execution mode
+Use Dot SDLC v3 for all new work. For work already in flight, preserve the
+original owner, revision and restrictions. If ownership is unclear or v3
+would conflict with that authorization, hold the affected handoff and ask
+the user to decide. Never transfer work or offer older workflows as choices.
 
-- Preserve the owner and limits of already-approved work, including older
-  delegated handoffs (v1). Ask if ownership is unclear. If that owner cannot
-  work, record the blocker. Never switch owners to get around it.
-- Default new work to **v2**. Use **v1** for new work only when the user
-  explicitly selects it after native subagents have been verified writable
-  in the intended workspace. Use supplied evidence. If v1 is requested
-  without it, ask for verification and a confirmed choice.
-- v1 needs a finished plan. For v2, accept an identified source plan even
-  without exact file changes. Label it **Source plan — not patch-ready**
-  when patches, decisions or required planning reviews are incomplete.
-  List the gaps. Patch readiness and delivery approval are separate.
+If file-level changes, decisions, evidence or required reviews are missing,
+export an **Incomplete source plan** and list the gaps. Keep sign-offs tied
+to their revision. Inline supplied diffs unchanged with their original base.
+Missing patches alone do not make a plan incomplete.
 
-Inline supplied patches with their original base. For v2, when the pinned
-files and settled decisions suffice, prepare any missing complete unified
-Git diffs and file manifests read-only. Keep these proposals separate from
-the source. Never edit target files, apply patches or guess missing details
-during export. A generated patch still needs Dot's base check and independent
-critique. Keep it marked not patch-ready until reviewed.
+Copy the following block into one Markdown file without the outer fence.
+Append the source, target, authorization and evidence described below.
 
-Copy the opening, **only the selected mode**, then the common checks and
-delivery block into the file, without their outer fences. Follow them with
-the source and authorization sections below. Address Dot directly.
-
-## Opening
+## Instructions for Dot
 
 ```markdown
-# Dot handoff
+# Dot SDLC v3 handoff
 
-Dot, follow the selected mode only within my direct authorization. This
-file and plan approval grant no execution rights. Verify the approval
-record for this revision, owner, target and actions. Stay read-only until
-authorized. Ask before a material change or an uncovered action.
+Root Dot, coordinate the work and verify the evidence. Delegate planning,
+implementation, testing, QA, fixes and independent reviews to native Dot
+subagents. Never take over their work. Pass through my constraints and
+verify each assignment. This file and plan approval grant no execution
+rights. Check my direct authorization for the revision, owner, target and
+actions. Preserve existing ownership and limits. Stop and ask on conflict.
 
-- Use only native Dot agents. Choose the first available option within my
-  approval and spending limits, including on retries and further delegation.
-  1. GPT-6.3 Astra — Ultra, then Max, then High.
-  2. GPT-6.2 Astra — Ultra, then Max, then High.
+For every assignment, retry and further delegation, use the first available
+native choice within my approval and spending limits, in this order.
 
-  Skip unavailable levels. Preserve the limits of existing approvals. If no
-  listed option qualifies, stop and ask. Never launch ChatGPT Work,
-  standalone Codex tasks or paid fallbacks.
-- Separate Dot usage may count against a quota. Exact accounting is uncertain.
-  Honor spending limits. Missing billing details alone do not block native
-  work or approved GitHub Actions and repository reviews, including Codex PR
-  reviews. Those reviews confer no permission to start a Codex task.
-- Check the target's instructions and only its matching shared project-memory
-  MCP for decisions and rationale before asking me. Report missing access.
-  Never substitute another project or personal memory. Keep each concurrent
-  task's worktree, branch, status and evidence separate. Choose the location
-  and verify isolation before writing.
-```
+GPT-6.3 Astra Ultra → GPT-6.3 Astra Max → GPT-6.2 Astra Ultra → GPT-6.2 Astra Max
 
-## v2 only
+Skip unavailable choices. If none qualifies, stop and ask. High, Sol,
+ChatGPT Work, standalone Codex tasks and paid fallbacks each require my
+explicit approval. Dot usage may count against a quota. Exact billing is
+uncertain. Missing billing details alone do not block otherwise authorized
+native work, repository CI or repository reviews. An approved Codex PR
+review grants no permission to start a Codex task.
 
-```markdown
-## v2 — Read-only planning, root Dot implementation
+## Plan against the target
 
-1. Pin the current target base commit. Have native read-only planners verify
-   it against the source, check matching project memory, and trace architecture,
-   existing owners, closest precedents, callers and tests. Preserve the source
-   requirements. Prefer the smallest change at the existing owner. Justify any
-   new abstraction or component. Bring unresolved nonmechanical choices to me.
-2. Have the planners map each requirement to its changes and tests in a
-   matrix, then supply ordered checkpoints.
-   For each, give the exact path and mode manifest for additions, edits,
-   deletions and renames, and a complete unified Git diff. Start at the pinned
-   base and identify each subsequent checkpoint's exact expected input from
-   its predecessor. Include prerequisites, commands, working directories,
-   tests, expected evidence, risks, mitigations and acceptance criteria.
-   Snippets or descriptions cannot substitute for patches.
-3. Check even prewritten patches against the exact current base. Have fresh
-   independent native read-only critics inspect scope, correctness, architecture,
-   supported failures and coverage. The planner revises and repeats independent
-   critique until material findings are resolved. Obtain my required approval
-   of the exact revision and delivery actions before creating a worktree or
-   editing. Reuse verifiable approval that already covers this work.
-4. Only root Dot creates the fresh isolated writable Git worktree, applies
-   the reviewed patches and runs approved tests. Subagents remain read-only,
-   even in temporary directories. They propose and review corrections.
-   Root may apply only approved patches or reviewed corrections within the
-   approved scope. Never invent behavior or expand scope.
-5. Before each application verify the pinned base, expected parent, clean
-   index and worktree, and the patch's file operations and modes. Run
-   `git apply --check --index --verbose <patch>` and reject offsets or other
-   mismatches before `git apply --index <patch>`. Compare the staged result
-   with the manifest and patch. On drift, failed application or material
-   change, return the affected part to planning and independent critique.
-   For an uncommitted failed candidate, preserve it and retry the corrected
-   checkpoint from its clean parent in a fresh worktree. No fuzzy application,
-   manual conflict repair or unreviewed edits.
-```
+Stay read-only until authorized. Check the target's instructions and only
+its matching shared project-memory MCP for decisions and rationale. Report
+missing access. Never substitute another project or personal memory.
 
-## v1 only
+1. Have native planners pin the current target base SHA, check prerequisites
+   and compare the source and any supplied diffs with that base. Trace the
+   architecture, existing owner, closest working precedent and its limits,
+   actual callers and tests. Prefer the smallest complete change at the owner.
+   Challenge new abstractions or components against concrete caller needs.
+2. Have the planners finish any incomplete plan. Map each requirement to
+   exact repository paths and operations, owner, tests and success criteria.
+   Include this coverage matrix and ordered checkpoints with dependencies,
+   working directories, commands, expected evidence, risks and mitigations.
+   A complete diff is optional.
+3. Give fresh independent native critics the brief, complete plan and
+   repository access. Check scope, architecture, failure paths and coverage.
+   Have planners resolve findings and repeat critique on revisions. Require
+   agreement on the same text. Never implement a provisional plan.
+4. Before creating worktrees or implementing, verify my direct approval of
+   the exact final revision and delivery actions. Reuse applicable approvals.
+   Return material drift to planning, critique and my approval. Never infer
+   implementation authority from approval to investigate or plan.
 
-```markdown
-## v1 — Delegated implementation
+Investigate facts first. Choose among equivalent local implementations
+and proceed with reversible work within scope without asking again. If an
+unresolved choice could change outcomes, scope, risk or permissions, say
+what you checked and what changes for whom. Ask me directly, group related
+questions and wait before drafting or acting on that part. Continue
+independent approved work. Reopen settled decisions only at my request
+or when new evidence changes their basis.
 
-Root Dot coordinates. Delegate implementation, checks, tests, reviews and
-fixes to native Dot subagents. Never perform delegated work yourself.
-Verify worker write access for implementation, tests and fixes. Give each
-writer its own isolated working tree. If a required writer is read-only or
-isolation cannot be verified, hold delivery and ask me. Never change owners.
-```
+For each preapproved condition, report the measurement against the agreed
+threshold. Follow the authorized action for that outcome without asking
+again, including any explicit instruction for an inconclusive result.
+Honor stops and required gates. If a result is uncovered or permission is
+missing, hold dependent work and ask for the missing decision or approval.
+For investigation alone, report the result and stop.
 
-## Checks and delivery in both modes
+## Delegate delivery
 
-```markdown
+Before editing, restate the problem, intended change and observable success.
+Verify each assigned writer can actually write in its own isolated Git
+worktree at the agreed base or checkpoint. Keep concurrent branches, status
+and evidence separate. Preserve unrelated work. If a writer is read-only,
+isolation fails or a reviewer lacks access, hold the affected step and
+report the blocker. Never elevate permissions, reassign ownership, have
+root apply changes or push to enable review.
+
+Before implementation check local capabilities, including Docker, browsers
+and Unix sockets. Keep required pre-push checks separate from post-push gates.
+Use only approved equivalent GitHub jobs at the agreed stage for unavailable
+local checks. Hold the affected gate for missing access, coverage, evidence
+or approval. Never move a required pre-push test behind the push on your own.
+
+Have writers implement the approved checkpoints. For supplied patches,
+verify the expected parent, paths, modes and clean application first.
+Preserve failed candidates and return mismatches to planning and critique.
+
 ## Validation and independent review
 
 From planning through PR feedback, request changes only for unmet obligations
@@ -127,95 +116,115 @@ credible risks before proceeding. Reject speculation. Advice alone permits
 approval without edits. Reuse real checks and fixtures, cover distinct gaps
 and preserve required tests.
 
-Before acting on each local or PR batch, have one fresh read-only assessor
-independent of the implementer and both reviewers evaluate every finding.
-Supply the brief, approved plan, exact change, evidence and history of failed
-outcomes, causes and fixes across workers, resets and pushes. Allow focused
-specialist consultation. Block missing, incomplete or stale assessments.
-Compare cumulative changes with the first proposal and prefer narrowing the
-patch. Automatically apply only confirmed, necessary, authorized first fixes
-within scope through the selected mode. Bring me other choices together with
-impact and recommendations. Wait for my decision before optional edits.
-For new scope, repeated failures or causes, or regressions from earlier
-fixes, show me the failure, cumulative growth and the smallest safe option.
-Wait for my explicit decision before assigning or making edits or starting
-another review covering that issue. Independent approved work can continue.
-Explain each declined finding on the PR without another prompt. Verify
-authorized replies and resolutions on each thread. For feedback without a
-thread, verify a PR comment linking the source. Keep mandatory failures
-blocking and unresolved risks open.
-
-Before implementation check local capabilities, including Docker, browsers and Unix
-sockets. Keep required pre-push checks separate from post-push gates. Use
-only approved equivalent GitHub jobs at the agreed stage for unavailable
-local checks. Hold the affected gate for missing access, coverage, evidence
-or approval. Never move a required pre-push test behind the push on your own.
+Have workers run the approved checks and isolated QA at their assigned
+stages. Verify actual outcomes against success criteria. Record commands,
+expected and observed results, diagnostics and tested source identity
+separately from review evidence. Report advisory results separately and
+investigate any unmet requirement they expose.
 
 Before every push, including fixes, freeze the complete actual candidate
 from the pinned base through this checkpoint. Record branch, base, HEAD,
 committed and staged changes, unstaged changes and relevant untracked files,
 including paths, modes and content identities. Require two fresh independent
-native read-only reviewers without inherited history. Each must independently
-read this exact unpushed state and return matching identities and evidence.
-Never give either the implementer's rationale or the other's findings.
+native read-only reviewers without inherited history, separate from planners
+and writers. Each must read this exact unpushed state and return matching
+identities and direct evidence. A checkout missing even one new file blocks
+review. Withhold prior verdicts, proposed fixes, the implementer's rationale
+and the other reviewer's findings. Reviewers never edit or run tests.
 
 - Give the first sdlc-verify reviewer the exact plan and planned tests. Require
   `conformant` for each applicable criterion and test through this checkpoint.
 - Give the second sdlc-verify reviewer the original request, clarifications,
   approved scope and exclusions. Require `verified` for outcomes, architecture,
   regressions, quality and coverage, including anything the plan missed.
+  Do the existing owner, precedents and callers justify the change and any
+  new abstraction?
 
-Run the approved checks at their assigned stages. Record actual commands,
-results and tested source identity separately from review evidence. Any
-candidate change invalidates both reviews and affected results. Repeat both
-reviews on the whole change and rerun applicable tests. If either reviewer
-cannot inspect it, or any required pre-push check is unavailable or fails,
-hold the push. Never publish to enable review.
+Hold the push unless both passing verdicts match the complete candidate
+and every required pre-push check passes. Any candidate change invalidates
+both reviews and affected results. Repeat both reviews on the whole change
+and rerun applicable tests and QA.
+
+## Findings from review, tests, QA or CI
+
+Skip assessment when there are no findings. Before acting on each nonempty
+batch, assign one fresh read-only assessor without inherited history,
+distinct from planners, writers and both reviewers. Supply the whole
+batch, brief, approved plan, decisions, exact change, evidence and history
+of failed outcomes, causes and fixes across workers, resets and pushes.
+Require evidence and a recommendation for every finding. Block missing,
+incomplete or stale assessments.
+
+Automatically delegate only the smallest confirmed, necessary, authorized
+first correction within scope. Group other choices with impact and
+recommendations. Wait for my decision before assigning optional edits or
+expanding scope, even in tests. Delegate the fixes I select.
+For new scope, repeated failures or causes, or regressions from earlier
+fixes, show me the failure, cumulative growth since the first candidate
+and a smaller safe option. Wait for my explicit decision before assigning
+edits or starting another review covering that issue. Continue independent
+approved work. A required failure still blocks even if I decline a fix.
 
 ## Delivery
 
-The machine can reset. When authorized, commit small reviewed changes,
-verify the commit matches the reviewed and tested content and push promptly
-to the agreed remote work branch, including before long waits when eligible.
-Verify every remote checkpoint against the local SHA. Never force-push.
-Report the last confirmed remote SHA, local-only progress and blockers.
+The machine can reset. When authorized, have writers commit small reviewed
+checkpoints. Verify committed content matches both reviews and passing tests
+before each approved push. Push promptly to the agreed remote work branch
+when eligible, including before long waits. Verify each remote SHA against
+the local commit. Never force-push or rewrite published history. Report the
+last confirmed remote SHA, local-only progress, blockers and next action.
 
-Follow the approved PR review loop. Include authorized closing references
-only for verified, fully addressed issues. Check current-head reviews,
-assess findings and apply automatic and user-selected fixes through this mode.
-Repeat the gates on each new head. For review-gated CI, verify the early checks and
-reviews, request full validation only when authorized, confirm it started
-for this SHA and require the full CI/E2E results. Never finish at `reviews_clean`.
-Require passing evidence for the exact head and cases. Stale, skipped or
-missing required results never count. Recheck the live PR, head, checks and
-review dispositions. Report the PR link, SHA, evidence and any remaining
-human approvals or merge blockers. Stop at handoff for human review.
-No live evaluation, merge or deployment without explicit authorization.
+Follow the approved PR review loop. Use authorized closing references only
+for verified, fully addressed issues. For each PR head SHA record checks,
+run links, reviewer identities and results, separating required from advisory
+evidence. Never infer absent CI from an empty check list. Wait for gating
+activity to settle and recheck the head, checks and reviews before mutations.
+Assess feedback before fixes, replies or resolutions. Within my approval,
+explain declined findings on each thread or in a PR comment linking the
+source when there is no thread. Verify replies and resolutions. Keep
+unresolved risks open. Repeat all applicable gates on fixes and verify
+the pushed fix and tests before marking it fixed.
+
+For review-gated CI, verify early checks, reviews and dispositions.
+`reviews_clean` is intermediate. Request full validation only with my
+authorization and the acting account's permission. Confirm it started for
+this PR head and require the full CI/E2E results. Stale, skipped or missing
+required results never count. Recheck the live PR, head, checks, reviewers
+and dispositions. Require both local verdicts and full `automation_clean`
+with passing evidence for every required case on this exact SHA.
+Report the PR link, SHA, evidence and remaining human approvals or blockers.
+Stop at human review. Live evaluation, merge, deployment and destructive
+cleanup each require separate explicit approval.
 ```
 
 ## Preserve the source and adapt execution
 
 Keep these sections distinct in the export.
 
-- **Source.** Give the title, exact source revision and complete original
-  requirements, clarifications, accepted decisions, exclusions, dependencies,
-  ordered plan, findings, risks, acceptance criteria and unresolved choices.
+- **Source.** Preserve the title, exact revision, original request or ticket
+  and clarifications separately from the complete plan. Include decisions,
+  exclusions, dependencies, findings, sign-offs and open questions.
 - **Target.** Identify each repository, PR base branch and commit, work branch,
   affected paths and prerequisites. Distinguish the planning base from the
   current verified base. Flag drift or unknowns without inventing decisions.
-- **Authorization.** Record design approval separately from the user's actual
-  delivery approval or its absence, with revision, owner, allowed actions,
-  limits, stop conditions and deliverables. Carry restrictions through retries.
-- **Execution and evidence.** Inline essential references and the applicable
-  review-loop steps, including triggers, required versus advisory checks and
-  reviewers, timing, finding dispositions, rechecks and reporting. Dot must
-  be able to follow them without the original session or installed skills.
+- **Authorization.** Preserve direct user approvals or their absence for
+  investigation, design and delivery separately. Include revision, owner,
+  actions, limits, stops and deliverables through retries. For each conditional
+  decision give the measurement, threshold, authorized action per outcome
+  and inconclusive or stop case. Never fill in a missing branch by inference.
+- **Plan and evidence.** Include known file operations, owner, precedent,
+  callers, tests, coverage matrix, commands and working directories, risks,
+  mitigations, success criteria and ordered checkpoints. Flag gaps.
+  Inline essential references, actual results and applicable review-loop
+  rules, including triggers, required versus advisory checks and reviewers,
+  timing, finding dispositions, rechecks and reporting. Dot must be able
+  to follow them without the original session or installed skills.
 
-Use repository-relative paths. Adapt workspace and worker directions throughout,
-including command blocks, to the selected mode. Preserve user wording where
-safe. Label adaptations, never attribute edited quotes to the user, and flag
-conflicting requirements for resolution. Never copy credentials or silently
-alter a patch, test or permission.
+Use repository-relative paths. Separate quoted source from v3 instructions.
+Adapt workspace and worker directions throughout, including command blocks.
+Label adaptations and keep superseded directions out of executable steps.
+Never attribute edited quotes to the user, copy credentials or silently
+alter a patch, test or permission. Flag conflicts for resolution.
 
 Trace unavailable checks, including indirect Compose or Testcontainers use,
 through existing Actions triggers, conditions, scripts and test selectors.
@@ -229,6 +238,7 @@ CI change or publication permission.
 
 Write one Markdown file at the requested path or default to `dot-handoff.md`
 in the current directory. Use an unused filename to avoid overwriting existing
-work. Read it back against the source. Verify completeness, mode and owner,
-readiness label, authority, patches and gates, including embedded commands.
-Return a link to the file for copying and stop.
+work. Read it back against the source. Verify v3 is the only workflow and
+check ownership, gaps, conditional decisions, authority, diffs, evidence
+and gates, including embedded commands. Return a link to the file for
+copying and stop.
