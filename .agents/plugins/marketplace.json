@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "markhuangai-skills",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "description": "Plan and verify software changes, review pull requests, and get a personal roast based on your chats.",
       "author": {
         "name": "markhuangai",
@@ -16,8 +16,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/markhuangai/skills.git",
-        "ref": "v1.1.1",
-        "sha": "a5525d4437693f6927cc50373cb5ec15639ea241"
+        "ref": "v1.2.0",
+        "sha": "865547ea20c7372fc6d5d2e5260c2606fec67259"
       },
       "skills": "./skills",
       "policy": {
