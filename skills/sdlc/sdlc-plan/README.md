@@ -1,8 +1,9 @@
 # Plan a change
 
 Start with an idea, a question or a ticket. The planner checks the target
-repository, compares approaches and asks you to settle open choices before
-drafting the affected work.
+repository and compares viable approaches. It asks you to settle open
+decisions that affect the outcome, scope, risk or permissions. Equivalent
+local implementation details can wait for the implementer.
 
 ## Try it
 
@@ -15,10 +16,15 @@ $sdlc-plan Plan a proof of concept to find out whether our parser fits the worke
 $sdlc-plan Plan https://github.com/OWNER/REPO/issues/123 for a PR targeting release/2.x.
 ```
 
-For the CSV import, the plan might ask a fresh agent to import a file with
-one invalid row in a sandbox. A separate check would reopen the store and
-compare saved prices with their original values. Planning describes the
-check. Execution waits for delivery approval.
+For the CSV import, two existing parsers might satisfy the same constraints.
+The implementer can choose between them. If a file contains two different
+prices for one product, the planner checks whether the store already has a
+rule for duplicates. If the outcome is still unclear, you decide which
+price to keep or whether to reject the import.
+
+The plan might ask a fresh agent to import a file with one invalid row in
+a sandbox. A separate check would reopen the store and compare saved prices
+with their original values. Execution waits for delivery approval.
 
 ## What you get
 
